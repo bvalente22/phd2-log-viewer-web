@@ -28,6 +28,23 @@
     "position": "({{index}} of {{total}})",
     "tooltip": "Active log: {{filename}}  ·  Active section: {{label}}"
   },
+  "ca": {
+    "label": "CA",
+    "caption": "Calibration Assistant",
+    "valueGood": "Used · good",
+    "valueAcceptable": "Used · acceptable",
+    "valuePoor": "Used · poor",
+    "valueFailed": "Used · failed",
+    "valueUnrated": "Used · not rated",
+    "valueNotUsed": "Not used",
+    "tipGood": "Calibration Assistant used. It rated this calibration good.",
+    "tipAcceptable": "Calibration Assistant used. It rated this calibration acceptable.",
+    "tipPoor": "Calibration Assistant used. It rated this calibration poor.",
+    "tipFailed": "Calibration Assistant used. It reported that this calibration failed.",
+    "tipUnrated": "Calibration Assistant used. It logged no rating (the calibration was stopped or failed, or the assistant was closed before it finished).",
+    "tipNotUsed": "Calibration Assistant not used: the debug log has no Calibration Assistant lines around this calibration.",
+    "tipReason": "Reason: {{reason}}."
+  },
   "recents": {
     "title": "Recent",
     "remove": "Remove",

@@ -82,6 +82,12 @@ body { @apply bg-slate-950 text-slate-100; }
 /* Sky-700 active chip stays vivid against white; lift inactive chip
    contrast so disabled buttons remain readable. */
 [data-theme="paper"] .hover\:bg-slate-700:hover { background-color: #cbd5e1; }
+/* Calibration Assistant badge: its rating tints (-300) wash out on white —
+   deepen to -700, keeping the hue that carries the rating. Scoped to the
+   badge so other pills using the same Tailwind colors are untouched. */
+[data-theme="paper"] .ca-badge.text-emerald-300 { color: #047857; }
+[data-theme="paper"] .ca-badge.text-amber-300 { color: #b45309; }
+[data-theme="paper"] .ca-badge.text-rose-300 { color: #be123c; }
 
 /* ===== MONOCHROME ============================================== */
 /* Pure white surfaces + pure black ink for every UI affordance. Sits
@@ -123,6 +129,9 @@ body { @apply bg-slate-950 text-slate-100; }
 [data-theme="monochrome"] .text-sky-400,
 [data-theme="monochrome"] .hover\:text-sky-200:hover,
 [data-theme="monochrome"] .hover\:text-sky-300:hover { color: #000000; }
+/* Calibration Assistant badge → black ink, no tint: the ✓ / ✗ still says
+   used / not used, and the rating stays in its tooltip and dashboard text. */
+[data-theme="monochrome"] .ca-badge { color: #000000; border-color: #000000; background-color: transparent; }
 [data-theme="monochrome"] .hover\:bg-slate-700:hover { background-color: #d4d4d4; }
 
 /* ===== HIGH CONTRAST =========================================== */

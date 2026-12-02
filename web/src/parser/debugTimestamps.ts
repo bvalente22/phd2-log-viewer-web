@@ -24,22 +24,31 @@ const HALF_DAY_MS = DAY_MS / 2;
  */
 export function parseDebugTimes(lines: string[], dayAnchorMs: number): Float64Array {
   const out = new Float64Array(lines.length);
+  const clock = debugLineClock(dayAnchorMs);
+  for (let i = 0; i < lines.length; i++) out[i] = clock(lines[i]);
+  return out;
+}
+
+/**
+ * The line-at-a-time form of `parseDebugTimes`, for walking a debug log without
+ * splitting it into an array first: call the returned function on every line,
+ * in order, and it returns that line's absolute wall-clock ms under the same
+ * rules (untimestamped lines inherit the previous time; a > 12 h backward jump
+ * is a midnight rollover).
+ */
+export function debugLineClock(dayAnchorMs: number): (line: string) => number {
   let dayOffset = 0;
   let lastMsOfDay = -1;
   let lastAbs = dayAnchorMs;
-  for (let i = 0; i < lines.length; i++) {
-    const m = TS.exec(lines[i]);
-    if (!m) {
-      out[i] = lastAbs;
-      continue;
-    }
+  return (line) => {
+    const m = TS.exec(line);
+    if (!m) return lastAbs;
     const msOfDay = ((+m[1] * 60 + +m[2]) * 60 + +m[3]) * 1000 + +m[4];
     if (lastMsOfDay >= 0 && msOfDay < lastMsOfDay - HALF_DAY_MS) dayOffset += 1;
     lastMsOfDay = msOfDay;
     lastAbs = dayAnchorMs + dayOffset * DAY_MS + msOfDay;
-    out[i] = lastAbs;
-  }
-  return out;
+    return lastAbs;
+  };
 }
 
 /**
@@ -98,10 +107,16 @@ export function firstTimestampMsOfDay(lines: string[]): number | null {
  * previous evening), anchoring on the session's own date would push the pre-
  * midnight lines a full day too late — so anchor a day earlier, making the log's
  * timeline bracket the session. Pass the result to `parseDebugTimes`.
+ *
+ * Guide-log times are whole seconds, so a log whose first line is in the same
+ * second as the session start (PHD2 launched straight into a calibration) reads
+ * as starting just AFTER it; `ANCHOR_SLACK_MS` keeps that on the session's day.
  */
 export function debugLogAnchorMs(sessionStartEpochMs: number, firstLineMsOfDay: number | null): number {
   const anchor = dayAnchorMs(sessionStartEpochMs);
   if (firstLineMsOfDay == null) return anchor;
   const sessionWall = toWallClockMs(sessionStartEpochMs);
-  return anchor + firstLineMsOfDay > sessionWall ? anchor - DAY_MS : anchor;
+  return anchor + firstLineMsOfDay > sessionWall + ANCHOR_SLACK_MS ? anchor - DAY_MS : anchor;
 }
+
+const ANCHOR_SLACK_MS = 60_000;

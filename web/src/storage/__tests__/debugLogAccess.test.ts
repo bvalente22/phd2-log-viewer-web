@@ -69,6 +69,19 @@ describe('resolveDebugLogFile resolution order', () => {
     expect(await resolveDebugLogFile('g.txt')).toBeNull();
   });
 
+  it('with { prompt: false }, skips a handle that needs a prompt instead of prompting', async () => {
+    setHash('h3b');
+    const rec = storedHandle(new File(['x'], 'd.txt'), 'prompt');
+    const requestPermission = vi.fn(async () => 'granted' as PermissionState);
+    rec.handle.requestPermission = requestPermission;
+    getHandleMock.mockResolvedValue(rec);
+    expect(await resolveDebugLogFile('g.txt', { prompt: false })).toBeNull();
+    expect(requestPermission).not.toHaveBeenCalled();
+    // The default still prompts (and so reads the file once granted).
+    expect(await resolveDebugLogFile('g.txt')).not.toBeNull();
+    expect(requestPermission).toHaveBeenCalledTimes(1);
+  });
+
   it('returns null when no guide log hash is loaded and no folder', async () => {
     setHash(null);
     expect(await resolveDebugLogFile('g.txt')).toBeNull();

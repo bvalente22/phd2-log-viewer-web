@@ -28,6 +28,11 @@ describe('debugLogAnchorMs (cross-midnight)', () => {
     const session = new Date(2026, 5, 1, 22, 0, 0).getTime();
     expect(debugLogAnchorMs(session, msOfDay(21, 0, 0))).toBe(Date.UTC(2026, 5, 1));
   });
+  it('keeps the session date when the log starts within the same second as the session', () => {
+    // Guide log "Calibration Begins at 23:03:41"; debug log's first line 23:03:41.248.
+    const session = new Date(2026, 4, 31, 23, 3, 41).getTime();
+    expect(debugLogAnchorMs(session, msOfDay(23, 3, 41) + 248)).toBe(Date.UTC(2026, 4, 31));
+  });
   it('returns the session date anchor when there is no first timestamp', () => {
     const session = new Date(2026, 5, 1, 1, 56, 0).getTime();
     expect(debugLogAnchorMs(session, null)).toBe(Date.UTC(2026, 5, 1));

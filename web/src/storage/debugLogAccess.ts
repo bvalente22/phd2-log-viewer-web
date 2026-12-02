@@ -115,18 +115,19 @@ export function stashDebugLogForCurrentLog(file: File): void {
   if (hash) setStashedDebugLog(hash, file);
 }
 
-/** Ensure read permission on a handle, prompting if needed (needs a gesture). */
-async function ensureRead(h: FileSystemHandle): Promise<boolean> {
+/** Ensure read permission on a handle, prompting if needed (needs a gesture)
+ *  unless `prompt` is false, which only checks what's already granted. */
+async function ensureRead(h: FileSystemHandle, prompt = true): Promise<boolean> {
   let perm = await h.queryPermission({ mode: 'read' });
-  if (perm === 'prompt') perm = await h.requestPermission({ mode: 'read' });
+  if (perm === 'prompt' && prompt) perm = await h.requestPermission({ mode: 'read' });
   return perm === 'granted';
 }
 
 async function fileFromDirHandle(
-  handle: FileSystemDirectoryHandle, guideLogName: string,
+  handle: FileSystemDirectoryHandle, guideLogName: string, prompt = true,
 ): Promise<File | null> {
   try {
-    if (!(await ensureRead(handle))) return null;
+    if (!(await ensureRead(handle, prompt))) return null;
     const fh = await handle.getFileHandle(debugLogNameFor(guideLogName));
     const file = await fh.getFile();
     // Remember this exact file handle for the current guide log so the NEXT
@@ -138,11 +139,11 @@ async function fileFromDirHandle(
   }
 }
 
-async function fileFromStoredHandle(hash: string): Promise<File | null> {
+async function fileFromStoredHandle(hash: string, prompt = true): Promise<File | null> {
   try {
     const rec = await getDebugLogHandle(hash);
     if (!rec) return null;
-    if (!(await ensureRead(rec.handle))) return null;
+    if (!(await ensureRead(rec.handle, prompt))) return null;
     const file = await rec.handle.getFile();
     if (!rec.entry) return file;
     // The debug log came out of a zip: re-open the zip and extract that entry.
@@ -158,9 +159,13 @@ async function fileFromStoredHandle(hash: string): Promise<File | null> {
  * session's dragged-in stash, a persisted handle from a previous session, or a
  * folder the app has access to. Returns null when none has it (the caller then
  * offers the manual grant / pick). Must run from a user gesture (the double-
- * click / Backlash-open) so the permission prompt is allowed.
+ * click / Backlash-open) so the permission prompt is allowed — or pass
+ * `{ prompt: false }` from background work, which then only uses sources
+ * already readable (no permission prompt ever appears).
  */
-export async function resolveDebugLogFile(guideLogName: string): Promise<File | null> {
+export async function resolveDebugLogFile(
+  guideLogName: string, { prompt = true }: { prompt?: boolean } = {},
+): Promise<File | null> {
   const hash = currentHash();
   if (hash) {
     const stashed = stashedDebugLogs.get(hash);
@@ -174,14 +179,14 @@ export async function resolveDebugLogFile(guideLogName: string): Promise<File | 
         // Unreadable zip entry — fall through to the other sources.
       }
     }
-    const fromHandle = await fileFromStoredHandle(hash);
+    const fromHandle = await fileFromStoredHandle(hash, prompt);
     if (fromHandle) return fromHandle;
   }
   const st = useFolderStore.getState();
   const folderHandle = st.state === 'listing' || st.state === 'needs-permission' ? st.handle : null;
   for (const h of [folderHandle, grantedFolder]) {
     if (!h) continue;
-    const f = await fileFromDirHandle(h, guideLogName);
+    const f = await fileFromDirHandle(h, guideLogName, prompt);
     if (f) return f;
   }
   return null;
