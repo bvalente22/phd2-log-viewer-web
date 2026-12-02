@@ -1,4 +1,6 @@
 import { useTranslation } from 'react-i18next';
+import type { CalAssistResult } from '../parser/calibrationAssistant';
+import { CalAssistBadge } from './CalAssistBadge';
 
 interface Props {
   /** Source log filename (e.g. "PHD2_GuideLog_2026-04-15.txt"). */
@@ -11,6 +13,9 @@ interface Props {
   sectionIndex: number;
   /** Total number of sections in the log. */
   totalSections: number;
+  /** Calibration sections: whether the Calibration Assistant was used, when
+   *  the debug log tells (omitted / null = unknown → no indicator). */
+  calAssist?: CalAssistResult | null;
 }
 
 /**
@@ -23,7 +28,7 @@ interface Props {
  * regardless of whether SectionHeader is twirled open — it's a sibling
  * in the layout, not a child of the disclosure.
  */
-export function SectionSummary({ filename, kind, date, sectionIndex, totalSections }: Props) {
+export function SectionSummary({ filename, kind, date, sectionIndex, totalSections, calAssist }: Props) {
   const { t } = useTranslation('sections');
   const isCal = kind === 'CALIBRATION';
   // Reuse the SectionList labels so the strip and the sidebar stay in
@@ -46,6 +51,7 @@ export function SectionSummary({ filename, kind, date, sectionIndex, totalSectio
       <span className="text-slate-500">
         {t('summary.position', { index: sectionIndex + 1, total: totalSections })}
       </span>
+      {calAssist && <span className="self-center"><CalAssistBadge result={calAssist} /></span>}
     </div>
   );
 }

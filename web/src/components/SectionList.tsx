@@ -5,6 +5,8 @@ import { useViewStore } from '../state/viewStore';
 import { fmtInteger, fmtDuration, fmtNumber, wrapTip } from '../i18n/format';
 import { extractGAResults } from '../parser/gaResults';
 import { defaultMasks, sessionRmsList } from './sectionRms';
+import { useCalAssistResults } from '../state/calAssistStore';
+import { CalAssistBadge } from './CalAssistBadge';
 
 const GuideIcon = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -33,6 +35,9 @@ export function SectionList() {
   const select = useLogStore((s) => s.selectSection);
   const exclusions = useViewStore((s) => s.exclusions);
   const scaleMode = useViewStore((s) => s.scaleMode);
+  // Per calibration: was PHD2's Calibration Assistant used (from the debug
+  // log)? Empty while unknown — no debug log readable — so no badge shows.
+  const calAssist = useCalAssistResults();
 
   // Total RMS per guide session, live with each section's exclusions. The
   // default (first-view) masks only depend on the log, so they're built once
@@ -91,6 +96,7 @@ export function SectionList() {
             });
         const tip = hasGa ? `${baseTip} · ${t('list.gaTooltip')}` : baseTip;
         const rms = session ? rmsBySession[sec.idx] : null;
+        const ca = isCal ? calAssist[sec.idx] ?? null : null;
         const rmsTip = rms && session
           ? t(rms.viewed ? 'list.rmsTooltip' : 'list.rmsTooltipUnviewed', {
               total: fmtRms(rms.rmsTotal, session.pixelScale),
@@ -138,6 +144,7 @@ export function SectionList() {
                       GA
                     </span>
                   )}
+                  {ca && <CalAssistBadge result={ca} />}
                 </span>
                 <span className="flex items-baseline justify-between gap-2">
                   <span className="text-[10px] font-normal text-slate-400">{sub}</span>

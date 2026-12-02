@@ -23,6 +23,23 @@
     "tooltip": "点击展开 PHD2 为本区段抓取的完整 header (设备、mount、算法、目标坐标)",
     "linesCount": "{{count}} 行"
   },
+  "ca": {
+    "label": "CA",
+    "caption": "校准助手",
+    "valueGood": "已使用 · 良好",
+    "valueAcceptable": "已使用 · 可接受",
+    "valuePoor": "已使用 · 较差",
+    "valueFailed": "已使用 · 失败",
+    "valueUnrated": "已使用 · 未评级",
+    "valueNotUsed": "未使用",
+    "tipGood": "使用了校准助手。它将此次校准评为良好。",
+    "tipAcceptable": "使用了校准助手。它将此次校准评为可接受。",
+    "tipPoor": "使用了校准助手。它将此次校准评为较差。",
+    "tipFailed": "使用了校准助手。它报告此次校准失败。",
+    "tipUnrated": "使用了校准助手。它没有记录评级（校准被停止或失败，或助手在完成前被关闭）。",
+    "tipNotUsed": "未使用校准助手：debug log 中此次校准前后没有校准助手的记录。",
+    "tipReason": "原因：{{reason}}。"
+  },
   "recents": {
     "title": "最近",
     "remove": "移除",

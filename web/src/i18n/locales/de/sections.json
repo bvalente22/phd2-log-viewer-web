@@ -23,6 +23,23 @@
     "tooltip": "Klicken, um den vollständigen, von PHD2 für diesen Abschnitt erfassten Header anzuzeigen (Equipment, Montierung, Algorithmen, Zielkoordinaten)",
     "linesCount": "{{count}} Zeilen"
   },
+  "ca": {
+    "label": "CA",
+    "caption": "Kalibrierungsassistent",
+    "valueGood": "Verwendet · gut",
+    "valueAcceptable": "Verwendet · akzeptabel",
+    "valuePoor": "Verwendet · schlecht",
+    "valueFailed": "Verwendet · fehlgeschlagen",
+    "valueUnrated": "Verwendet · ohne Bewertung",
+    "valueNotUsed": "Nicht verwendet",
+    "tipGood": "Kalibrierungsassistent verwendet. Er hat diese Kalibrierung als gut bewertet.",
+    "tipAcceptable": "Kalibrierungsassistent verwendet. Er hat diese Kalibrierung als akzeptabel bewertet.",
+    "tipPoor": "Kalibrierungsassistent verwendet. Er hat diese Kalibrierung als schlecht bewertet.",
+    "tipFailed": "Kalibrierungsassistent verwendet. Er hat gemeldet, dass diese Kalibrierung fehlgeschlagen ist.",
+    "tipUnrated": "Kalibrierungsassistent verwendet. Er hat keine Bewertung protokolliert (die Kalibrierung wurde abgebrochen oder ist fehlgeschlagen, oder der Assistent wurde vorher geschlossen).",
+    "tipNotUsed": "Kalibrierungsassistent nicht verwendet: Das Debug-Log enthält rund um diese Kalibrierung keine Zeilen des Kalibrierungsassistenten.",
+    "tipReason": "Grund: {{reason}}."
+  },
   "recents": {
     "title": "Zuletzt geöffnet",
     "remove": "Entfernen",

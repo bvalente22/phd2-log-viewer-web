@@ -26,10 +26,15 @@ import { useLogStore } from '../state/logStore';
 import { useAnnotationStore } from '../state/annotationStore';
 import { useViewStore } from '../state/viewStore';
 import { useKeyboardShortcuts } from '../state/useKeyboard';
+import { useCalAssistScan, useCalAssistResults } from '../state/calAssistStore';
 import { themeOf } from '../themes';
 
 export function ViewerPage() {
   useKeyboardShortcuts();
+  // Find, per calibration, whether PHD2's Calibration Assistant was used —
+  // from the cache or a debug log readable without a prompt.
+  useCalAssistScan();
+  const calAssist = useCalAssistResults();
   const { t } = useTranslation('common');
   const log = useLogStore((s) => s.log);
   const meta = useLogStore((s) => s.meta);
@@ -230,6 +235,7 @@ export function ViewerPage() {
                 date={log.calibrations[sec.idx]?.date ?? ''}
                 sectionIndex={sectionIdx}
                 totalSections={log.sections.length}
+                calAssist={calAssist[sec.idx] ?? null}
               />
             )}
             {sectionHdr && <SectionHeader hdr={sectionHdr} kind="CALIBRATION" />}

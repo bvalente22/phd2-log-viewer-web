@@ -23,6 +23,23 @@
     "tooltip": "Clicca per espandere l'header completo catturato da PHD2 per questa sezione (equipaggiamento, montatura, algoritmi, coordinate del target)",
     "linesCount": "{{count}} righe"
   },
+  "ca": {
+    "label": "CA",
+    "caption": "Assistente di calibrazione",
+    "valueGood": "Usato · buona",
+    "valueAcceptable": "Usato · accettabile",
+    "valuePoor": "Usato · scarsa",
+    "valueFailed": "Usato · fallita",
+    "valueUnrated": "Usato · senza valutazione",
+    "valueNotUsed": "Non usato",
+    "tipGood": "Assistente di calibrazione usato. Ha valutato questa calibrazione buona.",
+    "tipAcceptable": "Assistente di calibrazione usato. Ha valutato questa calibrazione accettabile.",
+    "tipPoor": "Assistente di calibrazione usato. Ha valutato questa calibrazione scarsa.",
+    "tipFailed": "Assistente di calibrazione usato. Ha segnalato che questa calibrazione è fallita.",
+    "tipUnrated": "Assistente di calibrazione usato. Non ha registrato alcuna valutazione (la calibrazione è stata interrotta o è fallita, oppure l'assistente è stato chiuso prima della fine).",
+    "tipNotUsed": "Assistente di calibrazione non usato: il log debug non contiene righe dell'assistente intorno a questa calibrazione.",
+    "tipReason": "Motivo: {{reason}}."
+  },
   "recents": {
     "title": "Recenti",
     "remove": "Rimuovi",
