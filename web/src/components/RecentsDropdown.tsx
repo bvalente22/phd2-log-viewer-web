@@ -83,27 +83,28 @@ export function RecentsDropdown() {
   return (
     // Distinct from the section list below: this is a self-contained "open a
     // different log" control, not part of the current log's section listing.
-    // A heavier top/bottom border, a tinted background, and a leading history
-    // icon set it apart so the two groups don't read as one continuous list.
-    <div ref={ref} className="relative border-y-2 border-slate-700 bg-slate-900/50">
+    // A solid, theme-colored title bar (recents-* classes in index.css) and a
+    // leading history icon set it apart so the two groups don't read as one
+    // continuous list.
+    <div ref={ref} className="relative">
       <button
-        className="flex w-full items-center justify-between gap-2 px-3 py-2 text-start text-xs uppercase tracking-wide text-slate-300 hover:bg-slate-800"
+        className="recents-bar flex w-full items-center justify-between gap-2 px-3 py-2 text-start text-xs font-semibold uppercase tracking-wide"
         onClick={() => setOpen((v) => !v)}
         title={open ? t('recents.hideTooltip') : t('recents.showTooltip')}
       >
         <span className="flex items-center gap-2">
           {/* History/clock glyph marks this as the "recently opened" picker. */}
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="flex-shrink-0 text-slate-400" aria-hidden>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="flex-shrink-0 opacity-80" aria-hidden>
             <path d="M3 3v5h5" />
             <path d="M3.05 13A9 9 0 1 0 6 5.3L3 8" />
             <path d="M12 7v5l3 2" />
           </svg>
           <span>{t('recents.dropdownLabel', { count: items.length })}</span>
         </span>
-        <span className="text-slate-500">{open ? '▴' : '▾'}</span>
+        <span className="opacity-80">{open ? '▴' : '▾'}</span>
       </button>
       {open && (
-        <div className="absolute start-0 end-0 top-full z-30 max-h-96 overflow-y-auto border border-slate-700 bg-slate-900 shadow-lg">
+        <div className="recents-menu absolute start-0 end-0 top-full z-30 max-h-96 overflow-y-auto border shadow-lg">
           {items.length === 0 ? (
             <div className="px-3 py-2 text-xs text-slate-500">{t('recents.empty')}</div>
           ) : (
@@ -116,12 +117,12 @@ export function RecentsDropdown() {
                 return (
                   <li
                     key={r.id}
-                    className={`flex items-center gap-1 border-b border-slate-800 last:border-b-0 ${
-                      isCurrent ? 'bg-slate-800/60' : ''
+                    className={`recents-line flex items-center gap-1 border-b last:border-b-0 ${
+                      isCurrent ? 'recents-current' : ''
                     }`}
                   >
                     <button
-                      className="flex min-w-0 flex-1 flex-col items-start px-3 py-2 text-start hover:bg-slate-800"
+                      className="recents-hover flex min-w-0 flex-1 flex-col items-start px-3 py-2 text-start"
                       onClick={() => void openRecent(r.id, r.name)}
                       title={t('recents.reopenTooltip', { name: r.name })}
                     >
@@ -174,7 +175,7 @@ export function RecentsDropdown() {
               beyond the inline list. */}
           {overflow > 0 && (
             <button
-              className="w-full border-t border-slate-700 px-3 py-2 text-start text-xs text-sky-400 hover:bg-slate-800 hover:text-sky-300"
+              className="recents-line recents-hover w-full border-t px-3 py-2 text-start text-xs text-sky-400 hover:text-sky-300"
               onClick={() => { openHistory(); setOpen(false); }}
               title={t('recents.moreTooltip')}
             >
@@ -182,7 +183,7 @@ export function RecentsDropdown() {
             </button>
           )}
           <button
-            className="w-full border-t border-slate-700 px-3 py-2 text-start text-xs text-slate-400 hover:bg-slate-800 hover:text-red-400 disabled:cursor-not-allowed disabled:opacity-40"
+            className="recents-line recents-hover w-full border-t px-3 py-2 text-start text-xs text-slate-400 hover:text-red-400 disabled:cursor-not-allowed disabled:opacity-40"
             disabled={items.length === 0}
             onClick={() => void clearAll()}
             title={t('recents.clearAllTooltip')}

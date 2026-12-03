@@ -12,6 +12,47 @@ body { @apply bg-slate-950 text-slate-100; }
 :root { --dash-accent: #34d399; }   /* emerald-400 — distinct from the GA panel's sky */
 .dash-accent { color: var(--dash-accent); }
 
+/* Recent-logs pulldown: a solid title bar plus a matching tinted menu, so
+   the "open a different log" control reads as its own thing and not as part
+   of the sidebar/section list. :root is the default theme; each theme below
+   gets its own colors (Night stays red, Monochrome stays colorless). */
+:root {
+  --recents-bar-bg: #075985;      /* sky-800 */
+  --recents-bar-hover: #0369a1;   /* sky-700 */
+  --recents-bar-fg: #ffffff;
+  --recents-menu-bg: #082f49;     /* sky-950 */
+  --recents-menu-border: #0369a1;
+  --recents-menu-line: #0c4a6e;   /* sky-900 */
+  --recents-menu-current: #0c4a6e;
+  --recents-menu-hover: #075985;
+}
+[data-theme="paper"] {
+  --recents-bar-bg: #0369a1; --recents-bar-hover: #075985; --recents-bar-fg: #ffffff;
+  --recents-menu-bg: #f0f9ff; --recents-menu-border: #0369a1; --recents-menu-line: #bae6fd;
+  --recents-menu-current: #e0f2fe; --recents-menu-hover: #bae6fd;
+}
+[data-theme="monochrome"] {
+  --recents-bar-bg: #000000; --recents-bar-hover: #333333; --recents-bar-fg: #ffffff;
+  --recents-menu-bg: #ffffff; --recents-menu-border: #000000; --recents-menu-line: #bbbbbb;
+  --recents-menu-current: #ececec; --recents-menu-hover: #e0e0e0;
+}
+[data-theme="high-contrast"] {
+  --recents-bar-bg: #22d3ee; --recents-bar-hover: #67e8f9; --recents-bar-fg: #000000;
+  --recents-menu-bg: #0a0a0a; --recents-menu-border: #22d3ee; --recents-menu-line: #0e4650;
+  --recents-menu-current: #0e2a30; --recents-menu-hover: #164e57;
+}
+[data-theme="night"] {
+  --recents-bar-bg: #5a2020; --recents-bar-hover: #6a2828; --recents-bar-fg: #ffb0b0;
+  --recents-menu-bg: #260909; --recents-menu-border: #5a2020; --recents-menu-line: #401818;
+  --recents-menu-current: #3a1414; --recents-menu-hover: #401818;
+}
+.recents-bar { background-color: var(--recents-bar-bg); color: var(--recents-bar-fg); }
+.recents-bar:hover { background-color: var(--recents-bar-hover); }
+.recents-menu { background-color: var(--recents-menu-bg); border-color: var(--recents-menu-border); }
+.recents-line { border-color: var(--recents-menu-line); }
+.recents-current { background-color: var(--recents-menu-current); }
+.recents-hover:hover { background-color: var(--recents-menu-hover); }
+
 /*
  * Theme overrides. The default theme is the slate dark look applied by
  * Tailwind classes throughout the app — no override block here. For
