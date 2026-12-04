@@ -155,5 +155,11 @@
     "lostStarLooping": "Messages d'étoile perdue en boucle, hors guidage. Généralement sans gravité, par exemple pendant un pointage ou la mise au point.",
     "appRefused": "PHD2 a refusé une requête de l'app d'acquisition (NINA, SGP, APT…), généralement parce qu'elle est arrivée au mauvais moment.",
     "explained": "Lignes d'erreur à cause connue et sans gravité : le Guiding Assistant qui coupe la sortie de guidage, le bouton Stop ou une déconnexion."
+  },
+  "overlay": {
+    "label": "Incidents",
+    "tooltip": "Affiche les incidents de cette section sur le graphique. Cliquez sur une marque pour l'ouvrir dans Santé de la nuit.",
+    "menuTooltip": "Choisir les incidents à afficher",
+    "needsTime": "Nécessite l'heure de début de la section"
   }
 }

@@ -6,6 +6,7 @@ import type { GuideSession } from '../parser';
 import { AnalysisButton } from './AnalysisButton';
 import { ToolbarPopover } from './ToolbarPopover';
 import { CHIP_TONE, type ChipTone } from './chipTones';
+import { IssuesToggle } from './health/IssuesToggle';
 
 // Hide the RA/Dec pulse-direction "flip" toggles in row 1 of the
 // toolbar. Set this to `true` to restore them — the underlying
@@ -285,6 +286,7 @@ export function GraphToolbar() {
       )}
       {renderMasterGroup(t('groups.guideStar'), 'star', starAnyOn, toggleStarGroup, t('groups.guideStarTooltip'), starItems)}
       {renderTraceGroup(t('groups.events'), t('groups.eventsTooltip'), eventItems)}
+      <IssuesToggle />
 
       {/* Right cluster: secondary display controls collapse into the
           Display popover; Analysis is the prominent primary action. */}

@@ -155,5 +155,11 @@
     "lostStarLooping": "Meldungen über verlorene Sterne beim Looping, außerhalb des Guidings. Meist harmlos, etwa beim Schwenken oder Fokussieren.",
     "appRefused": "PHD2 hat eine Anfrage der Aufnahme-App (NINA, SGP, APT…) abgelehnt, meist weil sie zum falschen Zeitpunkt kam.",
     "explained": "Fehlerzeilen mit bekannter, harmloser Ursache: der Guiding Assistant schaltet die Guide-Ausgabe ab, die Stop-Taste oder eine Trennung."
+  },
+  "overlay": {
+    "label": "Probleme",
+    "tooltip": "Zeigt die Probleme dieses Abschnitts im Diagramm. Ein Klick auf eine Markierung öffnet sie im Nacht-Check.",
+    "menuTooltip": "Auswählen, welche Probleme angezeigt werden",
+    "needsTime": "Benötigt die Startzeit des Abschnitts"
   }
 }

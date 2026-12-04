@@ -155,5 +155,11 @@
     "lostStarLooping": "Lost-star messages while looping, outside guiding. Usually harmless, for example while slewing or focusing.",
     "appRefused": "PHD2 refused a request from the imaging app (NINA, SGP, APT…), usually because it arrived at the wrong moment.",
     "explained": "Error lines with a known, harmless cause: the Guiding Assistant turning guide output off, the Stop button, or a disconnect."
+  },
+  "overlay": {
+    "label": "Issues",
+    "tooltip": "Show this section's issues on the graph. Click a mark to open it in Night health.",
+    "menuTooltip": "Choose which issues to show",
+    "needsTime": "Needs the section's start time"
   }
 }

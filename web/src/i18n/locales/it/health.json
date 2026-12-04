@@ -155,5 +155,11 @@
     "lostStarLooping": "Messaggi di stella persa durante il looping, fuori dal guiding. Di solito innocui, per esempio durante uno slew o la messa a fuoco.",
     "appRefused": "PHD2 ha rifiutato una richiesta dell'app di acquisizione (NINA, SGP, APT…), di solito perché è arrivata nel momento sbagliato.",
     "explained": "Righe di errore con una causa nota e innocua: il Guiding Assistant che disattiva l'uscita di guida, il pulsante Stop o una disconnessione."
+  },
+  "overlay": {
+    "label": "Problemi",
+    "tooltip": "Mostra i problemi di questa sezione sul grafico. Fai clic su un segno per aprirlo in Salute della notte.",
+    "menuTooltip": "Scegli quali problemi mostrare",
+    "needsTime": "Richiede l'ora di inizio della sezione"
   }
 }
