@@ -14,6 +14,9 @@ import { parseCalibration, isAoDirectionToken } from './parseCalibration';
 import { addInfo } from './parseInfo';
 import { fixupNonMonotonic } from './fixupMonotonic';
 
+/** "RA Calibration Failed: star did not move enough" and friends. */
+const CALIBRATION_FAILED = /Calibration Failed/i;
+
 type State = 'SKIP' | 'GUIDING_HDR' | 'GUIDING' | 'CAL_HDR' | 'CALIBRATING';
 type HdrState = 'GLOBAL' | 'AO' | 'MOUNT';
 
@@ -179,12 +182,17 @@ export function parseLog(text: string): GuideLog {
         st = 'CALIBRATING';
         continue;
       }
+      if (CALIBRATION_FAILED.test(ln)) {
+        cal.outcome = 'failed';
+        cal.failure = ln.trim();
+      }
       cal.hdr.push(ln);
       continue;
     }
 
     if (st === 'CALIBRATING' && cal) {
       if (isEmpty(ln) || startsWith(ln, CALIBRATION_ENDS)) {
+        if (startsWith(ln, CALIBRATION_ENDS)) cal.outcome = 'complete';
         cal = null;
         st = 'SKIP';
         continue;
@@ -195,6 +203,10 @@ export function parseLog(text: string): GuideLog {
         const e = parseCalibration(ln);
         if (e) cal.entries.push(e);
       } else {
+        if (CALIBRATION_FAILED.test(ln)) {
+          cal.outcome = 'failed';
+          cal.failure = ln.trim();
+        }
         cal.hdr.push(ln);
       }
       continue;

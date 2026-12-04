@@ -96,7 +96,17 @@ export interface Calibration {
   hdr: string[];
   device: WhichMount;
   entries: CalibrationEntry[];
+  /**
+   * How the run ended: `complete` on "Calibration complete", `failed` when
+   * PHD2 wrote "… Calibration Failed: <reason>", otherwise `incomplete`
+   * (stopped, interrupted, or the log ends mid-run).
+   */
+  outcome: CalibrationOutcome;
+  /** The "… Calibration Failed: …" line when outcome is `failed`. */
+  failure: string | null;
 }
+
+export type CalibrationOutcome = 'complete' | 'failed' | 'incomplete';
 
 export const newCalibration = (date: string): Calibration => ({
   date,
@@ -104,6 +114,8 @@ export const newCalibration = (date: string): Calibration => ({
   hdr: [],
   device: 'MOUNT',
   entries: [],
+  outcome: 'incomplete',
+  failure: null,
 });
 
 export type SectionType = 'CALIBRATION' | 'GUIDING';

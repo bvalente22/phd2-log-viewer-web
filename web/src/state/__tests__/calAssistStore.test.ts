@@ -30,6 +30,7 @@ const logWith = (cals: number): GuideLog => ({
   sessions: [],
   calibrations: Array.from({ length: cals }, () => ({
     date: '2026-08-17 21:07:06', startsMs: calStart, hdr: [], device: 'MOUNT' as const, entries: [],
+    outcome: 'complete' as const, failure: null,
   })),
   sections: Array.from({ length: cals }, (_, idx) => ({ type: 'CALIBRATION' as const, idx })),
 });
