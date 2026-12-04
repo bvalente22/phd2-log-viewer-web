@@ -342,8 +342,9 @@ function buildTraces(
   // Invisible hover targets at the top of each info-event marker. Plotly
   // `shapes` don't fire hover events, so we add a thin scatter trace whose
   // markers are placed at the top of the chart and given a hovertemplate
-  // that reveals the event text.
-  if (s.infos.length > 0) {
+  // that reveals the event text. Like the lines and labels, only while the
+  // toolbar's Events toggle is on.
+  if (traces.events && s.infos.length > 0) {
     const infoX: number[] = [];
     const infoY: number[] = [];
     const infoText: string[] = [];
@@ -520,7 +521,8 @@ function buildShapes(
     }
   }
 
-  for (const info of s.infos) {
+  // Event lines (dither / info) follow the toolbar's Events toggle, like their labels.
+  for (const info of traces.events ? s.infos : []) {
     const dt = s.entries[info.idx]?.dt;
     if (dt === undefined) continue;
     const t = toX(dt);
