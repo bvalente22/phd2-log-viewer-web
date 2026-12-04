@@ -155,5 +155,11 @@
     "lostStarLooping": "Mensajes de estrella perdida en bucle, fuera del guiado. Suelen ser inofensivos, por ejemplo durante un slew o al enfocar.",
     "appRefused": "PHD2 rechazó una solicitud de la app de captura (NINA, SGP, APT…), normalmente porque llegó en un mal momento.",
     "explained": "Líneas de error con una causa conocida e inofensiva: el Guiding Assistant desactivando la salida de guiado, el botón Stop o una desconexión."
+  },
+  "overlay": {
+    "label": "Incidencias",
+    "tooltip": "Muestra las incidencias de esta sección en el gráfico. Haz clic en una marca para abrirla en Salud de la noche.",
+    "menuTooltip": "Elegir qué incidencias mostrar",
+    "needsTime": "Necesita la hora de inicio de la sección"
   }
 }

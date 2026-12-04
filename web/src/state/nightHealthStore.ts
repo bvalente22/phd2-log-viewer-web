@@ -28,6 +28,11 @@ interface NightHealthState {
   /** The Night health view is showing in the main pane. */
   open: boolean;
   setOpen: (open: boolean) => void;
+  /** Issue the view should open and scroll to (set by the guide-graph overlay). */
+  focusId: string | null;
+  /** Open the view on one issue. */
+  openAt: (issueId: string) => void;
+  clearFocus: () => void;
   /** Resolve the open log's health. Cheap and safe to call repeatedly. */
   ensureForCurrentLog: () => Promise<void>;
 }
@@ -42,6 +47,9 @@ export const useNightHealthStore = create<NightHealthState>((set, get) => ({
   health: null,
   open: false,
   setOpen: (open) => set({ open }),
+  focusId: null,
+  openAt: (issueId) => set({ open: true, focusId: issueId }),
+  clearFocus: () => set({ focusId: null }),
 
   ensureForCurrentLog: async () => {
     const { log, meta } = useLogStore.getState();

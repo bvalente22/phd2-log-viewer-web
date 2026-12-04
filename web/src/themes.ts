@@ -59,6 +59,14 @@ export interface PlotThemeColors {
    */
   hoverSpike: string;
   /**
+   * Night health severity colours for the guide graph's Issues overlay.
+   * Mirror the `--nh-problem` / `--nh-warn` / `--nh-quiet` CSS variables
+   * (index.css) so a mark on the graph matches its row in Night health.
+   */
+  issueProblem: string;
+  issueWarn: string;
+  issueQuiet: string;
+  /**
    * Analysis "top 3 peaks" identity colors, index 0 = peak #1. One color per
    * rank, shared by the periodogram's dotted vertical period lines, the
    * numbered chips beneath the chart, and the matching summary cards, so a
@@ -107,6 +115,9 @@ export const THEMES: Record<ThemeId, Theme> = {
       traceMass: '#facc15',
       traceSnr: '#e2e8f0',
       hoverSpike: '#facc15',
+      issueProblem: '#f87171',
+      issueWarn: '#f59e0b',
+      issueQuiet: '#64748b',
       peakMarkers: PEAK_MARKERS_DARK,
     },
   },
@@ -133,6 +144,9 @@ export const THEMES: Record<ThemeId, Theme> = {
       traceMass: '#b45309',
       traceSnr: '#475569',
       hoverSpike: '#0f172a',
+      issueProblem: '#dc2626',
+      issueWarn: '#b45309',
+      issueQuiet: '#94a3b8',
       peakMarkers: PEAK_MARKERS_LIGHT,
     },
   },
@@ -156,6 +170,9 @@ export const THEMES: Record<ThemeId, Theme> = {
       traceMass: '#facc15',
       traceSnr: '#ffffff',
       hoverSpike: '#00ffff',
+      issueProblem: '#ff5c5c',
+      issueWarn: '#ffc107',
+      issueQuiet: '#b0b0b0',
       peakMarkers: PEAK_MARKERS_DARK,
     },
   },
@@ -191,6 +208,9 @@ export const THEMES: Record<ThemeId, Theme> = {
       traceMass: '#b45309',
       traceSnr: '#475569',
       hoverSpike: '#0f172a',
+      issueProblem: '#000000',
+      issueWarn: '#555555',
+      issueQuiet: '#9a9a9a',
       peakMarkers: PEAK_MARKERS_LIGHT,
     },
   },
@@ -216,6 +236,9 @@ export const THEMES: Record<ThemeId, Theme> = {
       traceMass: '#facc15',
       traceSnr: '#e2e8f0',
       hoverSpike: '#ffd0d0',
+      issueProblem: '#ff5050',
+      issueWarn: '#d08040',
+      issueQuiet: '#a03838',
       peakMarkers: PEAK_MARKERS_DARK,
     },
   },

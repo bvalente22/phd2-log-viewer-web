@@ -63,6 +63,11 @@ export interface TraceVisibility {
   events: boolean;
 }
 
+/** Night health categories (parser/health `Category`) the guide-graph overlay can draw. */
+export type IssueCategories = Record<'error' | 'lostStar' | 'setup' | 'app' | 'explained', boolean>;
+// Explained lines are known, harmless causes: off unless asked for.
+export const DEFAULT_ISSUE_CATS: IssueCategories = { error: true, lostStar: true, setup: true, app: true, explained: false };
+
 interface ViewState {
   coordMode: CoordMode;
   device: Device;
@@ -122,6 +127,10 @@ interface ViewState {
   lastRaTraces: { ra: boolean; raPulses: boolean; raLimits: boolean };
   lastDecTraces: { dec: boolean; decPulses: boolean; decLimits: boolean };
   lastStarTraces: { mass: boolean; snr: boolean };
+  /** Night health's issues drawn on the guide graph (toolbar "Issues"). */
+  issueOverlay: boolean;
+  /** Which Night health categories the overlay draws. */
+  issueCats: IssueCategories;
   /**
    * Active visual theme. Drives both the page chrome (via a
    * `data-theme=...` attribute set on <html>; CSS in index.css overrides
@@ -163,6 +172,8 @@ interface ViewState {
   setSidebarCollapsed: (b: boolean) => void;
   setSidebarWidth: (n: number) => void;
   setTheme: (t: ThemeId) => void;
+  setIssueOverlay: (b: boolean) => void;
+  toggleIssueCat: (c: keyof IssueCategories) => void;
   setSwapRaDec: (b: boolean) => void;
   setImagingScale: (n: number) => void;
   setSeeingFwhm: (n: number) => void;
@@ -220,6 +231,8 @@ export const useViewStore = create<ViewState>()(persist((set, get) => ({
   // going on with RA/Dec lines + pulses). The snapshot defaults enable
   // mass on first master-on click so the group does something useful.
   lastStarTraces: { mass: true, snr: false },
+  issueOverlay: false,
+  issueCats: DEFAULT_ISSUE_CATS,
   theme: DEFAULT_THEME,
   swapRaDec: false,
   imagingScale: 1.0,
@@ -239,6 +252,8 @@ export const useViewStore = create<ViewState>()(persist((set, get) => ({
   setSidebarCollapsed: (b) => set({ sidebarCollapsed: b }),
   setSidebarWidth: (n) => set({ sidebarWidth: clampSidebarWidth(n) }),
   setTheme: (t) => set({ theme: t }),
+  setIssueOverlay: (b) => set({ issueOverlay: b }),
+  toggleIssueCat: (c) => set((s) => ({ issueCats: { ...s.issueCats, [c]: !s.issueCats[c] } })),
   setSwapRaDec: (b) => set({ swapRaDec: b }),
   setImagingScale: (n) => set({ imagingScale: n }),
   setSeeingFwhm: (n) => set({ seeingFwhm: n }),
@@ -406,6 +421,8 @@ export const useViewStore = create<ViewState>()(persist((set, get) => ({
     lastRaTraces: s.lastRaTraces,
     lastDecTraces: s.lastDecTraces,
     lastStarTraces: s.lastStarTraces,
+    issueOverlay: s.issueOverlay,
+    issueCats: s.issueCats,
     theme: s.theme,
     swapRaDec: s.swapRaDec,
     imagingScale: s.imagingScale,

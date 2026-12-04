@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { LIMITS, type NightHealth, type Severity } from '../../parser/health';
@@ -33,6 +33,20 @@ export function NightHealthView() {
     return health.issues.filter((i) =>
       (filter === 'all' || i.severity === filter) && (!range || issueInRange(i, range)));
   }, [health, filter, range]);
+
+  // Opened from a mark on the guide graph: show that issue's row, expanded.
+  const focusId = useNightHealthStore((s) => s.focusId);
+  useEffect(() => {
+    if (!focusId || !health) return;
+    useNightHealthStore.getState().clearFocus();
+    if (!health.issues.some((i) => i.id === focusId)) return;
+    setFilter('all');
+    setRange(null);
+    setOpenId(focusId);
+    requestAnimationFrame(() => {
+      document.querySelector(`[data-issue-id="${CSS.escape(focusId)}"]`)?.scrollIntoView({ block: 'nearest' });
+    });
+  }, [focusId, health]);
 
   if (!health) return null;
   const inRangeAll = range ? health.issues.filter((i) => issueInRange(i, range)) : health.issues;

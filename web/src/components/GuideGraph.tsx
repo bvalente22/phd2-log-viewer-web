@@ -13,6 +13,9 @@ import type { GuideSession } from '../parser';
 import { useChartGestures } from './useChartGestures';
 import { layoutInlineEvents } from './eventLayout';
 import { themeOf, raDecColors } from '../themes';
+import { useNightHealth, useNightHealthStore } from '../state/nightHealthStore';
+import { buildIssueOverlay, graphDomains, nearestMark, type IssueOverlay } from './health/issueOverlay';
+import { issueName } from './health/healthText';
 
 const PULSE_RA = '#3b82f6';
 const PULSE_DEC = '#dc2626';
@@ -57,6 +60,7 @@ interface PlotDiv extends HTMLDivElement {
   _fullLayout?: {
     xaxis?: { _offset: number; _length: number; range: [number, number] };
     yaxis?: { _offset: number; _length: number; range: [number, number] };
+    yaxis3?: { _offset: number; _length: number };
   };
 }
 
@@ -555,6 +559,10 @@ export function GuideGraph() {
   const swapRaDec = useViewStore((s) => s.swapRaDec);
   const excludeRange = useViewStore((s) => s.excludeRange);
   const includeRange = useViewStore((s) => s.includeRange);
+  const issueOverlay = useViewStore((s) => s.issueOverlay);
+  const issueCats = useViewStore((s) => s.issueCats);
+  const health = useNightHealth();
+  const { t: tHealth } = useTranslation('health');
 
   const plotId = useId().replace(/:/g, '_');
   // Reset the module-level per-section view map when the loaded log changes
@@ -747,6 +755,31 @@ export function GuideGraph() {
       : null;
   }, [data]);
 
+  // Night health's issues for this section (toolbar "Issues"): a rail across the
+  // top of the chart plus lines / shading through the trace. Needs clock time.
+  const showStarBand = traces.mass || traces.snr;
+  const overlay = useMemo<IssueOverlay | null>(() => {
+    if (!data || !issueOverlay || !health || !data.useClockTime) return null;
+    const tc = themeOf(themeId).plot;
+    return buildIssueOverlay({
+      health,
+      section: sectionIdx,
+      session: data.session,
+      cats: issueCats,
+      colors: { problem: tc.issueProblem, warning: tc.issueWarn, info: tc.issueQuiet, track: tc.grid },
+      name: (i) => issueName(tHealth, i),
+      hint: `${tHealth('title')} ›`,
+      guideTop: graphDomains(showStarBand, true).guide[1],
+    });
+  }, [data, issueOverlay, health, issueCats, themeId, sectionIdx, tHealth, showStarBand]);
+  const domains = graphDomains(showStarBand, overlay !== null);
+  const overlayRef = useRef(overlay);
+  useEffect(() => { overlayRef.current = overlay; }, [overlay]);
+  const plotData = useMemo(
+    () => (data ? (overlay ? [...data.traces, ...overlay.traces] : data.traces) : []),
+    [data, overlay],
+  );
+
   // First-time-viewing default: apply the DESKTOP settling policy (API settling
   // windows only) so the section's stats (RMS, drift, PAE) and greyed frames
   // match the desktop PHD2 Log Viewer. Only when no mask exists yet for this
@@ -780,10 +813,9 @@ export function GuideGraph() {
     // so they survive the inline-event re-layout that runs on x-zoom
     // (see refreshAnnotationsRef.current below — that handler also
     // re-emits the cardinal labels).
-    const showStarBand = traces.mass || traces.snr;
-    const guideDomain: [number, number] = showStarBand ? [0, 0.65] : [0, 1];
-    return [...eventAnns, ...buildCardinalAnnotations(traces, guideDomain)];
-  }, [data, themeId, traces]);
+    return [...eventAnns, ...buildCardinalAnnotations(traces, domains.guide)];
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- domains derives from showStarBand + overlay
+  }, [data, themeId, traces, showStarBand, overlay !== null]);
 
   useEffect(() => {
     refreshAnnotationsRef.current = () => {
@@ -797,9 +829,7 @@ export function GuideGraph() {
       if (!div?._fullLayout) return;
       if (!data) return;
 
-      const showStarBand = traces.mass || traces.snr;
-      const guideDomain: [number, number] = showStarBand ? [0, 0.65] : [0, 1];
-      const cardinalAnns = buildCardinalAnnotations(traces, guideDomain);
+      const cardinalAnns = buildCardinalAnnotations(traces, domains.guide);
 
       let eventAnns: Partial<Annotations>[] = [];
       if (data.eventInputs.length > 0) {
@@ -818,7 +848,8 @@ export function GuideGraph() {
       // omitting cardinals would erase them on the next x-zoom.
       void Plotly.relayout(plotId, { annotations: [...eventAnns, ...cardinalAnns] });
     };
-  }, [data, plotId, themeId, traces]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- domains derives from showStarBand + overlay
+  }, [data, plotId, themeId, traces, showStarBand, overlay !== null]);
 
   // Mouse-wheel X zoom is handled by Plotly's built-in scrollZoom (config),
   // constrained to the X axis by setting yaxis.fixedrange:true on the layout.
@@ -1014,6 +1045,27 @@ export function GuideGraph() {
     const onUp = (e: PointerEvent) => {
       if (e.button !== 0) return;
       if (dist(downX, downY, e.clientX, e.clientY) > 6) { lastTapT = 0; return; } // a drag, not a tap
+      // A tap on an issue-rail mark opens that issue in Night health.
+      const ov = overlayRef.current;
+      const ya3 = div._fullLayout?.yaxis3;
+      const xa0 = div._fullLayout?.xaxis;
+      if (ov && ya3 && xa0?._length && ov.marks.length > 0) {
+        const rect = div.getBoundingClientRect();
+        const py = e.clientY - rect.top;
+        if (py >= ya3._offset - 4 && py <= ya3._offset + ya3._length + 4) {
+          const [r0, r1] = [toMs(xa0.range[0]), toMs(xa0.range[1])];
+          if (Number.isFinite(r0) && Number.isFinite(r1)) {
+            const perPx = (r1 - r0) / xa0._length;
+            const dataX = r0 + (e.clientX - rect.left - xa0._offset) * perPx;
+            const mark = nearestMark(ov.marks, dataX, 8 * Math.abs(perPx));
+            if (mark) {
+              lastTapT = 0;
+              useNightHealthStore.getState().openAt(mark.issueId);
+              return;
+            }
+          }
+        }
+      }
       const now = e.timeStamp;
       if (now - lastTapT < 400 && dist(lastTapX, lastTapY, e.clientX, e.clientY) < 12) {
         lastTapT = 0;
@@ -1154,9 +1206,8 @@ export function GuideGraph() {
     // guiding traces (yaxis) to the bottom 65%, leaving a 5% gap as a
     // visual divider. When neither is on, yaxis takes the full chart so
     // RA/Dec/pulses get the maximum vertical resolution.
-    const showStarBand = traces.mass || traces.snr;
-    const guideDomain: [number, number] = showStarBand ? [0, 0.65] : [0, 1];
-    const starDomain: [number, number] = [0.7, 1];
+    const guideDomain = domains.guide;
+    const starDomain = domains.star;
     const tc = themeOf(themeId).plot;
     return {
       autosize: true,
@@ -1242,7 +1293,21 @@ export function GuideGraph() {
         anchor: 'x',
         side: 'right',
       },
-      shapes: data.shapes,
+      // Issue rail (Night health overlay): a fixed [0, 1] shelf at the very top.
+      ...(overlay ? {
+        yaxis3: {
+          domain: domains.rail,
+          range: [0, 1],
+          fixedrange: true,
+          showticklabels: false,
+          showgrid: false,
+          zeroline: false,
+          showline: false,
+          ticks: '',
+          anchor: 'x',
+        },
+      } : {}),
+      shapes: overlay ? [...data.shapes, ...overlay.shapes] : data.shapes,
       annotations: initialAnnotations,
       showlegend: true,
       legend: { orientation: 'h', y: 1.1 },
@@ -1262,7 +1327,8 @@ export function GuideGraph() {
       // sessionIdx is the right granularity (a new section = new chart).
       uirevision: data.sessionIdx,
     };
-  }, [data, showRangeSlider, scaleLocked, initialAnnotations, tChart, yTitle, traces.mass, traces.snr, themeId]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- domains derives from showStarBand + overlay
+  }, [data, showRangeSlider, scaleLocked, initialAnnotations, tChart, yTitle, showStarBand, themeId, overlay]);
 
   if (!data || !layout) {
     return <div className="flex h-full items-center justify-center text-slate-500">{tSections('list.selectGuiding')}</div>;
@@ -1273,7 +1339,7 @@ export function GuideGraph() {
       <div ref={plotContainerRef} className="relative flex-1">
         <Plot
           divId={plotId}
-          data={data.traces}
+          data={plotData}
           layout={layout}
           config={PLOT_CONFIG}
           style={{ width: '100%', height: '100%' }}
