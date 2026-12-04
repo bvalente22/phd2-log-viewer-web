@@ -46,6 +46,8 @@ export interface HealthIssue {
   firstMs: number | null;
   lastMs: number | null;
   sections: number[];
+  /** Occurrences (or frames) per section index, counted before the occurrence cap. */
+  sectionCounts: Record<number, number>;
   /** Text of the PHD2 alert or dialog shown for this issue (first one). */
   alert: string | null;
   /** Sub-counts: lost-star reasons, explained causes. */

@@ -238,3 +238,29 @@ body { @apply bg-slate-950 text-slate-100; }
 [data-theme="night"] .border-slate-800 { border-color: #2a0e0e; }
 [data-theme="night"] .border-slate-800\/70 { border-color: rgba(42, 14, 14, 0.85); }
 [data-theme="night"] .hover\:bg-slate-700:hover { background-color: #501c1c; }
+
+/* ===== NIGHT HEALTH ============================================ */
+/* Colour carries severity only: problem, warning, everything else quiet.
+   Set as custom properties on `.nh` so the SVG timeline and the HTML share
+   one palette per theme. */
+.nh {
+  --nh-problem: #f87171;
+  --nh-warn: #f59e0b;
+  --nh-quiet: #64748b;
+  --nh-track: rgba(51, 65, 85, 0.35);
+  --nh-accent: #38bdf8;
+}
+[data-theme="paper"] .nh { --nh-problem: #dc2626; --nh-warn: #b45309; --nh-quiet: #94a3b8; --nh-track: rgba(226, 232, 240, 0.7); --nh-accent: #0369a1; }
+[data-theme="monochrome"] .nh { --nh-problem: #000000; --nh-warn: #555555; --nh-quiet: #9a9a9a; --nh-track: rgba(229, 229, 229, 0.8); --nh-accent: #000000; }
+[data-theme="high-contrast"] .nh { --nh-problem: #ff5c5c; --nh-warn: #ffc107; --nh-quiet: #b0b0b0; --nh-track: rgba(60, 60, 60, 0.6); --nh-accent: #22d3ee; }
+[data-theme="night"] .nh { --nh-problem: #ff5050; --nh-warn: #d08040; --nh-quiet: #a03838; --nh-track: rgba(58, 20, 20, 0.5); --nh-accent: #ff9a9a; }
+.nh-problem { color: var(--nh-problem); }
+.nh-warning { color: var(--nh-warn); }
+.nh-accent { color: var(--nh-accent); }
+.nh-dot { display: inline-block; width: 8px; height: 8px; border-radius: 9999px; flex: none; }
+.nh-dot-problem { background-color: var(--nh-problem); }
+.nh-dot-warning { background-color: var(--nh-warn); }
+.nh-dot-info { border: 1.5px solid var(--nh-quiet); }
+.nh-chip-problem { color: var(--nh-problem); border-color: color-mix(in srgb, var(--nh-problem) 60%, transparent); background-color: color-mix(in srgb, var(--nh-problem) 12%, transparent); }
+.nh-chip-warning { color: var(--nh-warn); border-color: color-mix(in srgb, var(--nh-warn) 60%, transparent); background-color: color-mix(in srgb, var(--nh-warn) 12%, transparent); }
+.nh-hl { color: var(--nh-problem); background-color: color-mix(in srgb, var(--nh-problem) 9%, transparent); }

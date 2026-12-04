@@ -7,6 +7,8 @@ import { extractGAResults } from '../parser/gaResults';
 import { defaultMasks, sessionRmsList } from './sectionRms';
 import { useCalAssistResults } from '../state/calAssistStore';
 import { CalAssistBadge } from './CalAssistBadge';
+import { SectionHealthChips } from './health/NightHealthEntry';
+import { useNightHealthStore } from '../state/nightHealthStore';
 
 const GuideIcon = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -33,6 +35,9 @@ export function SectionList() {
   const log = useLogStore((s) => s.log);
   const selected = useLogStore((s) => s.selectedSection);
   const select = useLogStore((s) => s.selectSection);
+  // While Night health is open no section is the one on screen.
+  const healthOpen = useNightHealthStore((s) => s.open);
+  const setHealthOpen = useNightHealthStore((s) => s.setOpen);
   const exclusions = useViewStore((s) => s.exclusions);
   const scaleMode = useViewStore((s) => s.scaleMode);
   // Per calibration: was PHD2's Calibration Assistant used (from the debug
@@ -81,7 +86,7 @@ export function SectionList() {
               frames: fmtInteger(log.sessions[sec.idx].entries.length),
               duration: fmtDuration(log.sessions[sec.idx].duration),
             });
-        const isSelected = selected === i;
+        const isSelected = selected === i && !healthOpen;
         // GA badge: a session counts as having a Guiding Assistant run
         // when extractGAResults returns at least one recommendation/metric
         // run. Calibration sections never have GA (PHD2 only emits GA
@@ -116,7 +121,7 @@ export function SectionList() {
               className={`flex w-full items-start gap-2 px-3 py-1.5 text-start text-xs hover:bg-slate-800 ${
                 isSelected ? 'bg-slate-800 text-sky-300' : 'text-slate-200'
               }`}
-              onClick={() => select(i)}
+              onClick={() => { setHealthOpen(false); select(i); }}
               title={tip}
             >
               <span
@@ -145,6 +150,7 @@ export function SectionList() {
                     </span>
                   )}
                   {ca && <CalAssistBadge result={ca} />}
+                  <SectionHealthChips section={i} />
                 </span>
                 <span className="flex items-baseline justify-between gap-2">
                   <span className="text-[10px] font-normal text-slate-400">{sub}</span>
