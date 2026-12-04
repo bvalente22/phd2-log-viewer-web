@@ -27,6 +27,9 @@ import { useAnnotationStore } from '../state/annotationStore';
 import { useViewStore } from '../state/viewStore';
 import { useKeyboardShortcuts } from '../state/useKeyboard';
 import { useCalAssistScan, useCalAssistResults } from '../state/calAssistStore';
+import { useNightHealthScan, useNightHealthStore } from '../state/nightHealthStore';
+import { NightHealthView } from '../components/health/NightHealthView';
+import { NightHealthEntry } from '../components/health/NightHealthEntry';
 import { themeOf } from '../themes';
 
 export function ViewerPage() {
@@ -35,6 +38,9 @@ export function ViewerPage() {
   // from the cache or a debug log readable without a prompt.
   useCalAssistScan();
   const calAssist = useCalAssistResults();
+  // Night health for the open log: guide log at once, debug log when readable.
+  useNightHealthScan();
+  const healthOpen = useNightHealthStore((s) => s.open);
   const { t } = useTranslation('common');
   const log = useLogStore((s) => s.log);
   const meta = useLogStore((s) => s.meta);
@@ -79,8 +85,9 @@ export function ViewerPage() {
   // shows the Open-log drop zone (LogsFolderPane) and the Recents dropdown,
   // so the user has the same entry points without an extra hop.
   const sec = log && sectionIdx >= 0 ? log.sections[sectionIdx] : null;
-  const isGuiding = sec?.type === 'GUIDING';
-  const isCalibration = sec?.type === 'CALIBRATION';
+  const showHealth = !!log && healthOpen;
+  const isGuiding = !showHealth && sec?.type === 'GUIDING';
+  const isCalibration = !showHealth && sec?.type === 'CALIBRATION';
   const sectionHdr = sec && log
     ? sec.type === 'GUIDING'
       ? log.sessions[sec.idx]?.hdr
@@ -166,6 +173,7 @@ export function ViewerPage() {
               </div>
               <LogsFolderPane />
               <RecentsDropdown />
+              <NightHealthEntry />
               <div className="flex-1 overflow-y-auto">
                 <SectionList />
               </div>
@@ -192,6 +200,7 @@ export function ViewerPage() {
       {/* Main column owns the toolbar, chart, and stats stack. The stats
           appear directly under the graph area (not under the sidebar). */}
       <main className="relative flex flex-col overflow-hidden">
+        {showHealth && <NightHealthView />}
         {isGuiding && (
           <>
             <GraphToolbar />
@@ -251,7 +260,7 @@ export function ViewerPage() {
             {t('noLogHint')}
           </div>
         )}
-        {log && !sec && (
+        {log && !sec && !showHealth && (
           <div className="flex h-full items-center justify-center text-slate-500">
             {t('selectSection')}
           </div>

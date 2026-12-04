@@ -99,14 +99,16 @@ function makeIssue(
   occurrences: Occurrence[], extra: Partial<HealthIssue> = {},
 ): HealthIssue {
   const times = occurrences.map((o) => o.tMs).filter((t): t is number => t != null).sort((a, b) => a - b);
-  const sections = [...new Set(occurrences.map((o) => o.section).filter((s): s is number => s != null))].sort((a, b) => a - b);
+  const sectionCounts: Record<number, number> = {};
+  for (const o of occurrences) if (o.section != null) sectionCounts[o.section] = (sectionCounts[o.section] ?? 0) + 1;
+  const sections = Object.keys(sectionCounts).map(Number).sort((a, b) => a - b);
   return {
     id, kind, category, severity,
     label: null, device: null,
     count: occurrences.length, value: null, total: null,
     times, bins: null,
     firstMs: times[0] ?? null, lastMs: times.at(-1) ?? null,
-    sections, alert: null, breakdown: null,
+    sections, sectionCounts, alert: null, breakdown: null,
     occurrences: occurrences.slice(0, MAX_OCCURRENCES),
     doc: DOCS[kind],
     ...extra,

@@ -18,6 +18,7 @@ import enSections from './locales/en/sections.json';
 import enChart from './locales/en/chart.json';
 import enErrors from './locales/en/errors.json';
 import enBlt from './locales/en/blt.json';
+import enHealth from './locales/en/health.json';
 
 import esCommon from './locales/es/common.json';
 import esToolbar from './locales/es/toolbar.json';
@@ -27,6 +28,7 @@ import esSections from './locales/es/sections.json';
 import esChart from './locales/es/chart.json';
 import esErrors from './locales/es/errors.json';
 import esBlt from './locales/es/blt.json';
+import esHealth from './locales/es/health.json';
 
 import deCommon from './locales/de/common.json';
 import deToolbar from './locales/de/toolbar.json';
@@ -36,6 +38,7 @@ import deSections from './locales/de/sections.json';
 import deChart from './locales/de/chart.json';
 import deErrors from './locales/de/errors.json';
 import deBlt from './locales/de/blt.json';
+import deHealth from './locales/de/health.json';
 
 import frCommon from './locales/fr/common.json';
 import frToolbar from './locales/fr/toolbar.json';
@@ -45,6 +48,7 @@ import frSections from './locales/fr/sections.json';
 import frChart from './locales/fr/chart.json';
 import frErrors from './locales/fr/errors.json';
 import frBlt from './locales/fr/blt.json';
+import frHealth from './locales/fr/health.json';
 
 import itCommon from './locales/it/common.json';
 import itToolbar from './locales/it/toolbar.json';
@@ -54,6 +58,7 @@ import itSections from './locales/it/sections.json';
 import itChart from './locales/it/chart.json';
 import itErrors from './locales/it/errors.json';
 import itBlt from './locales/it/blt.json';
+import itHealth from './locales/it/health.json';
 
 import zhCommon from './locales/zh/common.json';
 import zhToolbar from './locales/zh/toolbar.json';
@@ -63,6 +68,7 @@ import zhSections from './locales/zh/sections.json';
 import zhChart from './locales/zh/chart.json';
 import zhErrors from './locales/zh/errors.json';
 import zhBlt from './locales/zh/blt.json';
+import zhHealth from './locales/zh/health.json';
 
 export const SUPPORTED_LANGUAGES = [
   { code: 'en', label: 'English' },
@@ -75,15 +81,15 @@ export const SUPPORTED_LANGUAGES = [
 
 export type SupportedLanguageCode = (typeof SUPPORTED_LANGUAGES)[number]['code'];
 
-const NAMESPACES = ['common', 'toolbar', 'analysis', 'stats', 'sections', 'chart', 'errors', 'blt'] as const;
+const NAMESPACES = ['common', 'toolbar', 'analysis', 'stats', 'sections', 'chart', 'errors', 'blt', 'health'] as const;
 
 const resources = {
-  en:      { common: enCommon,    toolbar: enToolbar,    analysis: enAnalysis,    stats: enStats,    sections: enSections,    chart: enChart,    errors: enErrors,    blt: enBlt },
-  es:      { common: esCommon,    toolbar: esToolbar,    analysis: esAnalysis,    stats: esStats,    sections: esSections,    chart: esChart,    errors: esErrors,    blt: esBlt },
-  de:      { common: deCommon,    toolbar: deToolbar,    analysis: deAnalysis,    stats: deStats,    sections: deSections,    chart: deChart,    errors: deErrors,    blt: deBlt },
-  fr:      { common: frCommon,    toolbar: frToolbar,    analysis: frAnalysis,    stats: frStats,    sections: frSections,    chart: frChart,    errors: frErrors,    blt: frBlt },
-  it:      { common: itCommon,    toolbar: itToolbar,    analysis: itAnalysis,    stats: itStats,    sections: itSections,    chart: itChart,    errors: itErrors,    blt: itBlt },
-  zh:      { common: zhCommon,    toolbar: zhToolbar,    analysis: zhAnalysis,    stats: zhStats,    sections: zhSections,    chart: zhChart,    errors: zhErrors,    blt: zhBlt },
+  en:      { common: enCommon,    toolbar: enToolbar,    analysis: enAnalysis,    stats: enStats,    sections: enSections,    chart: enChart,    errors: enErrors,    blt: enBlt, health: enHealth },
+  es:      { common: esCommon,    toolbar: esToolbar,    analysis: esAnalysis,    stats: esStats,    sections: esSections,    chart: esChart,    errors: esErrors,    blt: esBlt, health: esHealth },
+  de:      { common: deCommon,    toolbar: deToolbar,    analysis: deAnalysis,    stats: deStats,    sections: deSections,    chart: deChart,    errors: deErrors,    blt: deBlt, health: deHealth },
+  fr:      { common: frCommon,    toolbar: frToolbar,    analysis: frAnalysis,    stats: frStats,    sections: frSections,    chart: frChart,    errors: frErrors,    blt: frBlt, health: frHealth },
+  it:      { common: itCommon,    toolbar: itToolbar,    analysis: itAnalysis,    stats: itStats,    sections: itSections,    chart: itChart,    errors: itErrors,    blt: itBlt, health: itHealth },
+  zh:      { common: zhCommon,    toolbar: zhToolbar,    analysis: zhAnalysis,    stats: zhStats,    sections: zhSections,    chart: zhChart,    errors: zhErrors,    blt: zhBlt, health: zhHealth },
 } as const;
 
 void i18n
