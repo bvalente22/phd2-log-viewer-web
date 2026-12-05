@@ -64,9 +64,9 @@ export interface TraceVisibility {
 }
 
 /** Night health categories (parser/health `Category`) the guide-graph overlay can draw. */
-export type IssueCategories = Record<'error' | 'lostStar' | 'setup' | 'app' | 'explained', boolean>;
+export type IssueCategories = Record<'error' | 'capture' | 'lostStar' | 'setup' | 'app' | 'explained', boolean>;
 // Explained lines are known, harmless causes: off unless asked for.
-export const DEFAULT_ISSUE_CATS: IssueCategories = { error: true, lostStar: true, setup: true, app: true, explained: false };
+export const DEFAULT_ISSUE_CATS: IssueCategories = { error: true, capture: true, lostStar: true, setup: true, app: true, explained: false };
 
 interface ViewState {
   coordMode: CoordMode;
@@ -429,4 +429,10 @@ export const useViewStore = create<ViewState>()(persist((set, get) => ({
     seeingFwhm: s.seeingFwhm,
     rememberImaging: s.rememberImaging,
   }),
+  // Shallow merge, except the overlay's category map: settings saved before a
+  // category existed keep the new category's default instead of reading it as off.
+  merge: (persisted, current) => {
+    const p = (persisted ?? {}) as Partial<ViewState>;
+    return { ...current, ...p, issueCats: { ...DEFAULT_ISSUE_CATS, ...p.issueCats } };
+  },
 }));

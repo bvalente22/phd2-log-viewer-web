@@ -77,6 +77,7 @@ describe('buildNightHealth', () => {
     expect(h.summary.errors).toBeNull();
     expect(h.summary.app).toBeNull();
     expect(h.summary.explained).toBeNull();
+    expect(h.summary.capture).toBeNull();
 
     // Lost star: frames 50, 51 and 120 — each counted once although PHD2 writes two rows for 50 and 51.
     const lost = h.issues.find((i) => i.kind === 'lostStarGuiding')!;
@@ -117,6 +118,7 @@ describe('buildNightHealth', () => {
       '19:01:00.001 00.000 1 Alert: PulseGuide command to mount has failed - guiding is likely to be ineffective.',
       '19:02:00.000 00.000 1 Stop button clicked',
       '19:02:01.000 00.000 1 Error thrown from C:\\src\\worker_thread.cpp:195->Capture failed',
+      '19:02:01.050 00.000 1 Error thrown from C:\\src\\myframe_events.cpp:557->Error reported capturing image',
       '19:03:00.000 00.000 1 evsrv: cli A request: {"method":"dither","id":7}',
       '19:03:00.001 00.000 1 evsrv: cli A response: {"jsonrpc":"2.0","error":{"code":1,"message":"cannot dither if not guiding"},"id":7}',
     ].join('\n');
@@ -139,6 +141,14 @@ describe('buildNightHealth', () => {
     expect(h.issues.find((i) => i.kind === 'explained')!.breakdown).toEqual({ stop: 1 });
     expect(h.summary.errors).toMatchObject({ count: 1, severity: 'problem' });
     expect(h.summary.app).toEqual({ refused: 1, severity: 'warning' });
+
+    // Capture errors: their own category, a warning, with the throw before them for context.
+    const cap = h.issues.find((i) => i.kind === 'captureError')!;
+    expect(cap).toMatchObject({ category: 'capture', severity: 'warning', count: 1, breakdown: { stop: 1 }, sections: [3] });
+    expect(cap.occurrences[0].lines.map((l) => l.line)).toEqual([8, 9]);
+    expect(h.summary.capture).toEqual({ count: 1, severity: 'warning' });
+    // …and no longer counted as an explained line.
+    expect(h.issues.find((i) => i.kind === 'explained')!.count).toBe(1);
   });
 
   it('places debug times on the guide log clock', () => {

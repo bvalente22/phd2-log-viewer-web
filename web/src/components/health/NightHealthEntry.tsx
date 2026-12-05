@@ -52,7 +52,7 @@ export function NightHealthEntry() {
 
 interface Chip { category: Category; severity: Severity; text: string; tip: string }
 
-const CHIP_ORDER: Category[] = ['error', 'setup', 'lostStar', 'app'];
+const CHIP_ORDER: Category[] = ['error', 'capture', 'setup', 'lostStar', 'app'];
 
 /** Per-section chips: one per category with a problem or warning in that section. */
 export function sectionChips(

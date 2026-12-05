@@ -12,7 +12,9 @@ import { debugLineClock } from '../debugTimestamps';
  *    was switched off (Guiding Assistant, or the user), Stop / `stop_capture`
  *    / a Calibration Assistant slew just before, or equipment disconnecting;
  *  - a **lost-star** throw (`newStar not found`), counted but not listed — the
- *    guide log and the status line carry the reason.
+ *    guide log and the status line carry the reason;
+ *  - a **capture error** ("Error reported capturing image": an exposure that
+ *    ended in error), tracked on its own with what came just before it.
  *
  * Times are TZ-independent wall-clock ms (see `debugTimestamps.ts`).
  */
@@ -20,6 +22,8 @@ import { debugLineClock } from '../debugTimestamps';
 export type ErrorKey =
   | 'pulseGuide' | 'connect' | 'calibration' | 'camera' | 'slewing' | 'starSelect' | 'other';
 export type ExplainCause = 'guideOff' | 'stop' | 'disconnect';
+/** What came just before a capture error: an explained throw's cause, a real error, or nothing logged. */
+export type CaptureCause = ExplainCause | 'ga' | 'error' | 'other';
 export type LostReason = 'lowSnr' | 'massChanged' | 'lowHfd' | 'lowMass' | 'noStar';
 export type Device = 'mount' | 'camera' | 'other';
 
@@ -53,6 +57,12 @@ export interface PhdMessage extends DebugLine {
   message: string;
 }
 
+export interface CaptureError extends DebugLine {
+  cause: CaptureCause;
+  /** The throw just before it, when there was one (shown for context). */
+  prior: DebugLine | null;
+}
+
 export interface LostStarStatus {
   tMs: number;
   reason: LostReason;
@@ -69,6 +79,8 @@ export interface DebugScan {
   /** Alerts and dialogs not attached to a real error. */
   messages: PhdMessage[];
   lostStar: LostStarStatus[];
+  /** "Error reported capturing image": exposures that ended in error. */
+  captureErrors: CaptureError[];
   /** Imaging-app *action* requests PHD2 refused (read-only `get_*` polls are ignored). */
   refused: RefusedRequest[];
   /** Spans where guide output was off (`MountGuidingEnabled: 0`). */
@@ -93,7 +105,10 @@ const FOLLOW_WINDOW_MS = 1_500;
 /** Alerts / dialogs attach to an error this close in time (dialogs can precede the throw). */
 const ALERT_WINDOW_MS = 3_000;
 
-const ECHO = /^Error reported (moving|capturing image)$/;
+const ECHO = /^Error reported moving$/;
+const CAPTURE_ERROR = /^Error reported capturing image$/;
+/** The throw a capture error belongs to lands this soon before it. */
+const CAPTURE_PRIOR_MS = 3_000;
 const INTERRUPTION = /Capture failed|Time lapse interrupted|guide failed|thread interrupt|Move failed|MoveAxis failed/;
 const MOVE_FAIL = /^(Move failed|MoveAxis failed|guide failed)$/;
 const DISCONNECT = /when not connected|OnButtonDisconnect/;
@@ -121,7 +136,7 @@ const stripLead = (raw: string): string => raw.replace(LEAD, '');
 
 export function scanDebugLog(text: string, dayAnchorMs: number): DebugScan {
   const out: DebugScan = {
-    errors: [], explained: [], messages: [], lostStar: [], refused: [], guideOff: [],
+    errors: [], explained: [], messages: [], lostStar: [], refused: [], guideOff: [], captureErrors: [],
     errorLines: 0, lostStarLines: 0,
   };
   const clock = debugLineClock(dayAnchorMs);
@@ -155,6 +170,21 @@ export function scanDebugLog(text: string, dayAnchorMs: number): DebugScan {
       const message = m[4].trim();
       const dl: DebugLine = { line: lineNo, tMs, text: stripLead(raw) };
       if (message.includes('newStar not found')) { out.lostStarLines++; last = null; continue; }
+
+      // An exposure that ended in error: its own category, tagged with what came just before.
+      if (CAPTURE_ERROR.test(message)) {
+        const priorLine = last && (last.kind === 'error' ? last.ev.follow.at(-1) ?? last.ev.root : last.ln);
+        const near = priorLine && tMs - priorLine.tMs <= CAPTURE_PRIOR_MS ? priorLine : null;
+        let cause: CaptureCause;
+        if (near && last?.kind === 'error') cause = 'error';
+        else if (near && last?.kind === 'explained') cause = last.ln.cause === 'guideOff' && last.ln.ga ? 'ga' : last.ln.cause;
+        else if (tMs - lastStopMs <= STOP_WINDOW_MS) cause = 'stop';
+        else if (guideOffSince !== null) cause = gaArmed ? 'ga' : 'guideOff';
+        else cause = 'other';
+        const prior = near ? { line: near.line, tMs: near.tMs, text: near.text } : null;
+        out.captureErrors.push({ ...dl, cause, prior });
+        continue;
+      }
 
       // Echo of the previous throw: fold into whatever it belonged to.
       if (ECHO.test(message) && last) {

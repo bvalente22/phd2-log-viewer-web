@@ -5,6 +5,7 @@ import { fmtInteger, fmtNumber } from '../../i18n/format';
 /** Category icons: the only thing that tells categories apart (colour is severity). */
 export const CATEGORY_ICON: Record<Category, string> = {
   error: '✕',
+  capture: '▣',
   lostStar: '☆',
   setup: '◆',
   app: '⇄',
@@ -113,7 +114,7 @@ export function sectionsText(sections: number[]): string {
 /** "mass changed 54 · no star 22" for lost-star / explained breakdowns. */
 export function breakdownText(t: TFunction, i: HealthIssue): string | null {
   if (!i.breakdown) return null;
-  const ns = i.kind === 'explained' ? 'causes' : 'reasons';
+  const ns = i.kind === 'explained' || i.kind === 'captureError' ? 'causes' : 'reasons';
   return Object.entries(i.breakdown)
     .sort((a, b) => b[1] - a[1])
     .map(([k, n]) => `${t(`${ns}.${k}`)} ${fmtInteger(n)}`)

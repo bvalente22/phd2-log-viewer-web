@@ -4,7 +4,7 @@ import type { NightHealth } from '../parser/health';
 const PREFIX = 'health:';
 
 /** Bump when the health rules or the NightHealth shape change, so stale results are recomputed. */
-export const HEALTH_VERSION = 1;
+export const HEALTH_VERSION = 2; // 2: capture errors (own category)
 
 /**
  * Per-log Night health built WITH the debug log, persisted by the guide log's

@@ -27,7 +27,7 @@ function health(issues: HealthIssue[]): NightHealth {
   return {
     hasDebug: true, startMs: BASE, endMs: BASE + 3_600_000, activity: [], issues,
     problems: 0, warnings: 0,
-    summary: { errors: null, lostStar: null, backlash: null, calibration: null, app: null, explained: null },
+    summary: { errors: null, lostStar: null, backlash: null, calibration: null, capture: null, app: null, explained: null },
   };
 }
 

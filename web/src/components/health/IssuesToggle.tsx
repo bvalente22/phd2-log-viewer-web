@@ -8,9 +8,10 @@ import { fmtInteger, wrapTip } from '../../i18n/format';
 import { CATEGORY_ICON, issueName } from './healthText';
 import { sectionChips } from './NightHealthEntry';
 
-const CATEGORIES: Category[] = ['error', 'lostStar', 'setup', 'app', 'explained'];
+const CATEGORIES: Category[] = ['error', 'capture', 'lostStar', 'setup', 'app', 'explained'];
 const CATEGORY_LABEL: Record<Category, string> = {
   error: 'lanes.errors',
+  capture: 'lanes.capture',
   lostStar: 'lanes.lostStar',
   setup: 'lanes.setup',
   app: 'lanes.app',

@@ -6,8 +6,8 @@ import { fmtClock, fmtClockSec, issueName, issueWhen } from './healthText';
 /**
  * The night at a glance: what PHD2 was doing (activity) and where each kind of
  * issue happened, one lane per category. Grey is activity / info; colour is
- * severity only. Drag across it to pick a time range for the issue list;
- * click a mark to open its row.
+ * severity only. Drag across it to pick a time range for the issue list
+ * (Reset or a double-click clears it); click a mark to open its row.
  */
 export type TimeRange = [number, number];
 
@@ -18,7 +18,7 @@ const MAX_MARKS = 400;
 const sevFill = (s: Severity) =>
   s === 'problem' ? 'var(--nh-problem)' : s === 'warning' ? 'var(--nh-warn)' : 'var(--nh-quiet)';
 
-interface Lane { key: 'activity' | 'errors' | 'lostStar' | 'setup' | 'app'; h: number }
+interface Lane { key: 'activity' | 'errors' | 'capture' | 'lostStar' | 'setup' | 'app'; h: number }
 
 export function HealthTimeline({
   health, range, onRange, onPick,
@@ -45,7 +45,7 @@ export function HealthTimeline({
 
   const lanes: Lane[] = useMemo(() => {
     const l: Lane[] = [{ key: 'activity', h: 20 }];
-    if (health.hasDebug) l.push({ key: 'errors', h: 16 });
+    if (health.hasDebug) l.push({ key: 'errors', h: 16 }, { key: 'capture', h: 16 });
     l.push({ key: 'lostStar', h: 30 }, { key: 'setup', h: 16 });
     if (health.hasDebug) l.push({ key: 'app', h: 14 });
     return l;
@@ -114,6 +114,18 @@ export function HealthTimeline({
     }
   }
 
+  if (Y.capture) {
+    const [yy, h] = Y.capture;
+    for (const i of laneIssues(['capture'])) {
+      for (const ms of i.times.slice(0, MAX_MARKS)) {
+        marks.push(
+          <text key={`c${i.id}${ms}`} x={X(ms)} y={yy + h / 2 + 4.5} textAnchor="middle" fontSize={12}
+            fill={sevFill(i.severity)} className="cursor-pointer" onClick={pick(i.id)}><title>{tip(i, ms)}</title>▣</text>,
+        );
+      }
+    }
+  }
+
   {
     const [yy, h] = Y.lostStar;
     const lost = laneIssues(['lostStar']);
@@ -171,7 +183,7 @@ export function HealthTimeline({
   const localX = (e: React.PointerEvent) => e.clientX - (svgRef.current?.getBoundingClientRect().left ?? 0);
 
   return (
-    <div ref={boxRef} className="w-full select-none" title={t('timelineHint')}>
+    <div ref={boxRef} className="relative w-full select-none" title={t('timelineHint')}>
       <svg
         ref={svgRef}
         width={width}
@@ -192,6 +204,7 @@ export function HealthTimeline({
           const [a, b] = [T(d.x0), T(x)].sort((p, q) => p - q);
           setDraft([a, b]);
         }}
+        onDoubleClick={() => { if (range) onRange(null); }}
         onPointerUp={() => {
           const d = drag.current;
           if (d?.moved && draft) onRange(draft);
@@ -224,6 +237,18 @@ export function HealthTimeline({
             className="pointer-events-none" />
         )}
       </svg>
+      {/* Clears the picked range; sits in the label column's empty bottom corner. */}
+      {range && (
+        <button
+          type="button"
+          onClick={() => onRange(null)}
+          title={t('timelineResetTooltip')}
+          data-testid="health-timeline-reset"
+          className="nh-accent absolute bottom-0 start-0 rounded border border-current px-1.5 text-[10.5px] leading-4 hover:bg-slate-800"
+        >
+          ↺ {t('timelineReset')}
+        </button>
+      )}
     </div>
   );
 }

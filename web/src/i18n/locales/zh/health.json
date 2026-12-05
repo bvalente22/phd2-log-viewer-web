@@ -39,11 +39,15 @@
     "backlashTip": "实测 Dec backlash：超过 {{warn}} ms 为警告，超过 {{problem}} ms 为问题。",
     "calibrationTip": "正交误差超过 {{deg}}° 或校准未完成为警告；校准失败为问题。",
     "appTip": "PHD2 拒绝的任何动作请求都算警告。",
-    "explainedTip": "原因已知且无害的错误行：Guiding Assistant 关闭导星输出、Stop 按钮或断开连接。"
+    "explainedTip": "原因已知且无害的错误行：Guiding Assistant 关闭导星输出、Stop 按钮或断开连接。",
+    "capture": "拍摄错误",
+    "captureSub": "以错误结束的曝光",
+    "captureTip": "PHD2 报告以错误结束的每次曝光（“Error reported capturing image”）都计为警告。"
   },
   "lanes": {
     "activity": "活动",
     "errors": "错误",
+    "capture": "拍摄",
     "lostStar": "丢星",
     "setup": "校准与设置",
     "app": "拍摄软件"
@@ -53,7 +57,9 @@
     "cal": "校准 · 区段 {{section}}",
     "ga": "Guiding Assistant"
   },
-  "timelineHint": "在时间轴上拖动以选择时间范围。",
+  "timelineHint": "在时间轴上拖动以选择时间范围。双击可重置。",
+  "timelineReset": "重置",
+  "timelineResetTooltip": "清除所选时间范围（或双击时间线）",
   "list": {
     "limits": "阈值",
     "filterAll": "全部",
@@ -68,7 +74,6 @@
     "nothing": "无可报告事项",
     "hidden_one": "已隐藏范围外的 {{n}} 行",
     "hidden_other": "已隐藏范围外的 {{n}} 行",
-    "clearRange": "清除",
     "openSection": "区段 {{n}}",
     "debugLog": "Debug log",
     "copy": "复制",
@@ -97,7 +102,8 @@
     "incomplete": "未完成",
     "failed": "失败",
     "refused": "被拒绝",
-    "any": "任意"
+    "any": "任意",
+    "capture": "拍摄错误"
   },
   "kinds": {
     "pulseGuideFailed": "Pulse guide 命令失败",
@@ -113,7 +119,8 @@
     "lostStarGuiding": "导星时丢星",
     "lostStarLooping": "循环曝光时丢星",
     "appRefused": "拍摄软件：{{label}}",
-    "explained": "已解释"
+    "explained": "已解释",
+    "captureError": "报告了拍摄错误"
   },
   "devices": {
     "mount": "赤道仪",
@@ -132,7 +139,9 @@
     "ga": "Guiding Assistant",
     "guideOff": "导星输出关闭",
     "stop": "Stop",
-    "disconnect": "断开连接"
+    "disconnect": "断开连接",
+    "error": "错误",
+    "other": "未记录原因"
   },
   "info": {
     "manual": "PHD2 手册",
@@ -154,7 +163,8 @@
     "lostStarGuiding": "PHD2 丢失导星的 frame（SNR 过低、HFD 过低、Mass 过低或 Mass 变化）。常见原因是对焦不佳和薄云。PHD2 会等待星点重新出现。",
     "lostStarLooping": "循环曝光时（非导星期间）的丢星消息。通常无害，例如在转动赤道仪或对焦时。",
     "appRefused": "PHD2 拒绝了拍摄软件（NINA、SGP、APT…）的请求，通常是因为请求来得不是时候。",
-    "explained": "原因已知且无害的错误行：Guiding Assistant 关闭导星输出、Stop 按钮或断开连接。"
+    "explained": "原因已知且无害的错误行：Guiding Assistant 关闭导星输出、Stop 按钮或断开连接。",
+    "captureError": "PHD2 报告一次曝光以错误结束。紧随停止、断开连接或关闭导星输出之后出现属于正常。其他情况通常说明相机、驱动或 USB 连接有问题。"
   },
   "overlay": {
     "label": "问题",
