@@ -7,16 +7,16 @@ import {
 } from '../../state/nightHealthStore';
 import { raDecColors } from '../../themes';
 import { fmtDuration, fmtInteger, wrapTip } from '../../i18n/format';
-import { fmtClock } from './healthText';
 import { InfoPopover } from './InfoPopover';
+import { BAND_TEXT, BalanceGlyph, NightStats, balanceWords, fmtRatio } from './NightStats';
 import { PerformanceChart } from './PerformanceChart';
 import type { NightPerformance } from './nightPerformance';
 import { signed, trendArrow, useRmsFormat } from './useNightPerformance';
 
 /**
  * Night health → Performance: guiding RMS across every guide section of the
- * night. Key numbers first (Total big, then RA, Dec, the trend, the best and
- * worst sections, how much guiding counted), then the chart.
+ * night. Key numbers first (Total big, then RA, Dec, the trend, the RA vs Dec
+ * balance, the guiding time), then the chart, then the night's statistics.
  */
 export function PerformanceTab({ perf }: { perf: NightPerformance | null }) {
   const { t } = useTranslation('health');
@@ -37,6 +37,7 @@ export function PerformanceTab({ perf }: { perf: NightPerformance | null }) {
   const slope = perf.trend?.slopePerHour ?? null;
   const arrow = slope == null ? '' : trendArrow(slope);
   const shown = perf.sections.length;
+  const b = perf.balance;
 
   return (
     <div data-testid="perf-tab">
@@ -56,17 +57,17 @@ export function PerformanceTab({ perf }: { perf: NightPerformance | null }) {
           tip={t('perf.trendTip')}
         />
         <Tile
-          label={t('perf.bestWorst')}
-          value={`${fmt(perf.best.total)} · ${fmt(perf.worst.total)}`}
-          sub={t('perf.bestWorstSub', {
-            best: perf.best.sectionNo, bestAt: fmtClock(perf.best.startMs),
-            worst: perf.worst.sectionNo, worstAt: fmtClock(perf.worst.startMs),
-          })}
+          label={t('perf.balance')}
+          icon={<BalanceGlyph ra={perf.ra} dec={perf.dec} size={18} />}
+          value={fmtRatio(b.ratio)}
+          valueClass={BAND_TEXT[b.band]}
+          sub={balanceWords(t, b)}
+          tip={t('perf.balanceTip')}
         />
         <Tile
-          label={t('perf.guided')}
-          value={fmtDuration(perf.guidedSec)}
-          sub={t('perf.guidedSub', { counted: fmtInteger(perf.counted.length), total: fmtInteger(shown) })}
+          label={t('perf.guideTime')}
+          value={fmtDuration(perf.guidedAllSec)}
+          sub={t('perf.guideTimeSub', { time: fmtDuration(perf.guidedSec) })}
         />
         </div>
         {/* Which RMS tiles to show; remembered like the other view settings. */}
@@ -138,6 +139,8 @@ export function PerformanceTab({ perf }: { perf: NightPerformance | null }) {
           onOpenSection={(n) => selectSection(n - 1)}
         />
       </div>
+
+      <NightStats perf={perf} onOpenSection={(n) => selectSection(n - 1)} />
     </div>
   );
 }
@@ -151,15 +154,21 @@ const TILE_COLS: Record<number, string> = {
 };
 
 function Tile({
-  label, value, sub, tip, swatch, big,
-}: { label: string; value: string; sub?: string; tip?: string; swatch?: string; big?: boolean }) {
+  label, value, sub, tip, swatch, big, icon, valueClass,
+}: {
+  label: string; value: string; sub?: string; tip?: string; swatch?: string; big?: boolean;
+  icon?: ReactNode; valueClass?: string;
+}) {
   return (
     <div className="min-w-0 border-e border-slate-800 px-3 py-2 last:border-e-0" title={tip ? wrapTip(tip) : undefined} data-testid="perf-tile">
       <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
         {swatch && <span className="inline-block h-[3px] w-3 rounded" style={{ backgroundColor: swatch }} />}
         <span className="truncate">{label}</span>
       </div>
-      <div className={`${big ? 'text-3xl' : 'text-2xl'} truncate font-semibold leading-tight tabular-nums text-slate-100`}>{value}</div>
+      <div className={`flex items-center gap-1.5 ${big ? 'text-3xl' : 'text-2xl'} font-semibold leading-tight tabular-nums ${valueClass || 'text-slate-100'}`}>
+        {icon}
+        <span className="truncate">{value}</span>
+      </div>
       <div className="truncate text-[11px] text-slate-500">{sub ?? ' '}</div>
     </div>
   );

@@ -13,7 +13,7 @@ const T0 = Date.UTC(2026, 9, 18, 22, 0, 0);
 
 /** A section of `n` frames `step` s apart whose RA alternates ±amp px (RMS = amp). */
 function session(startMs: number, n: number, amp: number, opts: {
-  step?: number; ga?: number; pier?: string; scale?: number;
+  step?: number; ga?: number; pier?: string; scale?: number; dec?: number;
 } = {}): GuideSession {
   const step = opts.step ?? 2;
   const s = newGuideSession('2026-10-18');
@@ -26,7 +26,7 @@ function session(startMs: number, n: number, amp: number, opts: {
       frame: i + 1, dt: i * step, mount: 'MOUNT' as const, included: true,
       // The first `ga` frames are a Guiding Assistant run (guide output off), with a big swing.
       guiding: i >= (opts.ga ?? 0),
-      dx: ra, dy: 0, raraw: i < (opts.ga ?? 0) ? ra * 20 : ra, decraw: 0, raguide: 0, decguide: 0,
+      dx: ra, dy: 0, raraw: i < (opts.ga ?? 0) ? ra * 20 : ra, decraw: (i % 2 === 0 ? 1 : -1) * (opts.dec ?? 0), raguide: 0, decguide: 0,
       radur: 0, decdur: 0, mass: 0, snr: 0, err: 0, info: '',
     };
   });
@@ -180,5 +180,52 @@ describe('trend helpers', () => {
     expect(s[0][0]).toBe(0);
     expect(s[10][0]).toBe(3 * 3_600_000);
     for (const [, v] of s) expect(v).toBeCloseTo(0.7);
+  });
+});
+
+describe('night statistics', () => {
+  it('adds up guiding time for every section, counted or not', () => {
+    // 100 frames 2 s apart = 198 s guided; the 10-frame section (18 s) is too short to count.
+    const log = logOf([session(T0, 100, 1), session(T0 + 600_000, 10, 1), session(T0 + 1_200_000, 100, 1)]);
+    const p = perf(log)!;
+    expect(p.guidedSec).toBe(396);
+    expect(p.guidedAllSec).toBe(414);
+  });
+
+  it('gives the plain average and median of the counted sections', () => {
+    const log = logOf([session(T0, 100, 1), session(T0 + 600_000, 100, 2), session(T0 + 1_200_000, 100, 6)]);
+    const p = perf(log, false)!;
+    expect(p.mean.total).toBeCloseTo(3);
+    expect(p.median.total).toBeCloseTo(2);
+    expect(p.mean.ra).toBeCloseTo(3);
+    expect(p.median.dec).toBe(0);
+  });
+
+  it('rates the RA vs Dec balance with the Aspect Ratio bands', () => {
+    // RA 1, Dec 1.1 → round; RA 1, Dec 1.5 → slight; RA 1, Dec 2 → elongated.
+    const round = perf(logOf([session(T0, 100, 1, { dec: 1.1 })]), false)!.balance;
+    expect(round.ratio).toBeCloseTo(1.1);
+    expect(round.band).toBe('green');
+    expect(round.worse).toBe('dec');
+    const slight = perf(logOf([session(T0, 100, 1, { dec: 1.5 })]), false)!.balance;
+    expect(slight.band).toBe('yellow');
+    const log = logOf([
+      session(T0, 100, 2, { dec: 1 }),
+      session(T0 + 600_000, 100, 1, { dec: 3 }),
+      session(T0 + 1_200_000, 100, 1, { dec: 3 }),
+    ]);
+    const b = perf(log, false)!.balance;
+    expect(b.worse).toBe('dec');
+    expect(b.decWorse).toBe(2);
+    expect(b.raWorse).toBe(1);
+    expect(b.elongated).toEqual([1, 2, 3]); // 2×, 3× and 3×
+    expect(b.ratio).toBeCloseTo(Math.sqrt(19 / 6)); // night: RA √2, Dec √(19/3) → 1.78
+    expect(b.band).toBe('red');
+  });
+
+  it('has no ratio when an axis has no error', () => {
+    const b = perf(logOf([session(T0, 100, 1)]))!.balance;
+    expect(b.ratio).toBeNull();
+    expect(b.band).toBe('green');
   });
 });

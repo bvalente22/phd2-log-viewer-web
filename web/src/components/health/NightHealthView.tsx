@@ -4,11 +4,12 @@ import type { TFunction } from 'i18next';
 import { LIMITS, type NightHealth, type Severity } from '../../parser/health';
 import { useLogStore } from '../../state/logStore';
 import { useNightHealth, useNightHealthStore, type HealthTab } from '../../state/nightHealthStore';
-import { fmtInteger, fmtNumber, wrapTip } from '../../i18n/format';
+import { fmtDuration, fmtInteger, fmtNumber, wrapTip } from '../../i18n/format';
 import { HealthTimeline, type TimeRange } from './HealthTimeline';
 import { IssueTable, issueInRange } from './IssueTable';
 import { InfoPopover } from './InfoPopover';
 import { PerformanceTab } from './PerformanceTab';
+import { fmtRatio } from './NightStats';
 import type { NightPerformance } from './nightPerformance';
 import { signed, useNightPerformance, useRmsFormat } from './useNightPerformance';
 import {
@@ -357,6 +358,7 @@ function summaryText(
     out.push(t('perf.summary', {
       total: fmt(perf.total), ra: fmt(perf.ra), dec: fmt(perf.dec),
       slope: perf.trend ? signed(fmt, perf.trend.slopePerHour) : '—',
+      ratio: fmtRatio(perf.balance.ratio), guided: fmtDuration(perf.guidedAllSec),
       counted: fmtInteger(perf.counted.length), sections: fmtInteger(perf.sections.length),
     }));
   }
