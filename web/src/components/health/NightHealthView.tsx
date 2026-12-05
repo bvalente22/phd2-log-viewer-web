@@ -126,15 +126,6 @@ export function NightHealthView() {
             <span className="text-slate-500">· {t('list.hidden', { count: hidden, n: fmtInteger(hidden) })}</span>
           )}
           <span className="ms-auto flex items-center gap-2">
-            {range && (
-              <button
-                type="button"
-                onClick={() => setRange(null)}
-                className="rounded border border-slate-700 px-2 py-0.5 text-slate-300 hover:bg-slate-800"
-              >
-                ✕ {t('list.clearRange')}
-              </button>
-            )}
             <span className="inline-flex overflow-hidden rounded border border-slate-700" role="group">
               {(['all', 'problem', 'warning'] as Filter[]).map((f) => (
                 <button
@@ -209,12 +200,18 @@ function SummaryTiles({ health }: { health: NightHealth }) {
   const s = health.summary;
   const needs = t('tiles.needsDebug');
   return (
-    <div className="grid grid-cols-3 border-b border-slate-800 lg:grid-cols-6" data-testid="health-summary">
+    <div className="grid grid-cols-4 border-b border-slate-800 lg:grid-cols-7" data-testid="health-summary">
       <Tile
         icon={CATEGORY_ICON.error} label={t('tiles.errors')} severity={s.errors?.severity ?? null}
         value={s.errors ? fmtInteger(s.errors.count) : '—'}
         sub={s.errors ? t('tiles.errorsSub', { count: s.errors.lines, n: fmtInteger(s.errors.lines) }) : needs}
         tip={t('tiles.errorsTip')}
+      />
+      <Tile
+        icon={CATEGORY_ICON.capture} label={t('tiles.capture')} severity={s.capture?.severity ?? null}
+        value={s.capture ? fmtInteger(s.capture.count) : '—'}
+        sub={s.capture ? t('tiles.captureSub') : needs}
+        tip={t('tiles.captureTip')}
       />
       <Tile
         icon={CATEGORY_ICON.lostStar} label={t('tiles.lostStar')} severity={s.lostStar?.severity ?? null}
@@ -265,6 +262,7 @@ function LimitsPopover() {
     [t('limits.backlash'), `≤ ${L.backlashWarnMs} ms`, `${L.backlashWarnMs} – ${L.backlashProblemMs} ms`, `> ${L.backlashProblemMs} ms`],
     [t('limits.calibration'), t('limits.done'), t('limits.incomplete'), t('limits.failed')],
     [t('limits.lostStar'), `< ${L.lostWarnPct}%`, `${L.lostWarnPct} – ${L.lostProblemPct}%`, `> ${L.lostProblemPct}%`],
+    [t('limits.capture'), '—', t('limits.any'), '—'],
     [t('limits.app'), '—', t('limits.refused'), '—'],
     [t('limits.errors'), '—', '—', t('limits.any')],
   ];

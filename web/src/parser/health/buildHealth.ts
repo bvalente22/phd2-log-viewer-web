@@ -27,7 +27,7 @@ export interface HealthInputs {
 }
 
 const SEVERITY_ORDER: Record<Severity, number> = { problem: 0, warning: 1, info: 2 };
-const CATEGORY_ORDER: Record<Category, number> = { error: 0, setup: 1, lostStar: 2, app: 3, explained: 4 };
+const CATEGORY_ORDER: Record<Category, number> = { error: 0, capture: 1, setup: 2, lostStar: 3, app: 4, explained: 5 };
 /** Cap on stored occurrences per issue (counts stay exact). */
 const MAX_OCCURRENCES = 50;
 /** Explained lines closer than this belong to one cluster on the timeline. */
@@ -301,6 +301,19 @@ export function buildNightHealth({ log, scan, blt = [] }: HealthInputs): NightHe
       issues.push(makeIssue(`app:${k}`, 'appRefused', 'app', 'warning', occ, { label: k }));
     }
 
+    // "Error reported capturing image": every exposure that ended in error is a warning,
+    // with what came just before it as the breakdown (Stop, guide output off, an error…).
+    if (scan.captureErrors.length > 0) {
+      const breakdown: Record<string, number> = {};
+      const occ: Occurrence[] = scan.captureErrors.map((c) => {
+        breakdown[c.cause] = (breakdown[c.cause] ?? 0) + 1;
+        const own: DebugLine = { line: c.line, tMs: c.tMs, text: c.text };
+        const lines: DebugLine[] = c.prior ? [c.prior, own] : [own];
+        return { tMs: c.tMs, section: sectionAt(spans, c.tMs), lines, note: c.cause, value: null };
+      });
+      issues.push(makeIssue('captureError', 'captureError', 'capture', 'warning', occ, { device: 'camera', breakdown }));
+    }
+
     if (scan.explained.length > 0) {
       const breakdown: Record<string, number> = {};
       const occ: Occurrence[] = [];
@@ -334,6 +347,7 @@ export function buildNightHealth({ log, scan, blt = [] }: HealthInputs): NightHe
   const calRow = find('calibration');
   const calSeverity: Severity = issues.some((i) => i.kind === 'calibrationFailed') ? 'problem'
     : issues.some((i) => ['calibrationIncomplete', 'orthogonality', 'calAdvisory'].includes(i.kind)) ? 'warning' : 'info';
+  const captureCount = scan ? scan.captureErrors.length : 0;
   const refusedCount = issues.filter((i) => i.kind === 'appRefused').reduce((n, i) => n + i.count, 0);
 
   const allTimes = [
@@ -360,6 +374,7 @@ export function buildNightHealth({ log, scan, blt = [] }: HealthInputs): NightHe
       } : null,
       backlash: bl && bl.value != null ? { ms: bl.value, severity: bl.severity } : null,
       calibration: calRow ? { completed, total: totalCals, worstOrthoDeg: worstOrtho, severity: calSeverity } : null,
+      capture: scan ? { count: captureCount, severity: captureCount > 0 ? 'warning' : 'info' } : null,
       app: scan ? { refused: refusedCount, severity: refusedCount > 0 ? 'warning' : 'info' } : null,
       explained: scan ? { lines: scan.explained.length } : null,
     },

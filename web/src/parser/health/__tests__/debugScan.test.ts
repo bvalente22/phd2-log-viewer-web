@@ -66,7 +66,28 @@ describe('scanDebugLog', () => {
       thrown('21:33:08.100', 'gear_dialog.cpp:1', 'OnButtonDisconnectRotator called with m_pRotator == NULL'),
     ]);
     expect(s.errors).toHaveLength(0);
-    expect(s.explained.map((e) => e.cause)).toEqual(['stop', 'stop', 'stop', 'disconnect', 'disconnect']);
+    // "Error reported capturing image" is no longer folded in: it is a capture error.
+    expect(s.explained.map((e) => e.cause)).toEqual(['stop', 'stop', 'disconnect', 'disconnect']);
+    expect(s.captureErrors.map((c) => [c.cause, c.prior?.line])).toEqual([['stop', 2]]);
+  });
+
+  it('tracks capture errors with what came just before them', () => {
+    const s = scan([
+      // After a real camera error: cause "error", the error keeps no echo.
+      thrown('02:23:22.800', 'worker_thread.cpp:195', 'Capture failed'),
+      thrown('02:23:22.900', 'myframe_events.cpp:557', 'Error reported capturing image'),
+      // Guide output off (not the GA), no throw just before.
+      '02:30:00.000 00.000 3612 MountGuidingEnabled: 0',
+      thrown('02:30:05.000', 'myframe_events.cpp:557', 'Error reported capturing image'),
+      '02:31:00.000 00.000 3612 MountGuidingEnabled: 1',
+      // Nothing logged before it; the earlier error is too long ago to count.
+      thrown('03:00:00.000', 'myframe_events.cpp:557', 'Error reported capturing image'),
+    ]);
+    expect(s.errors).toHaveLength(1);
+    expect(s.errors[0].follow).toHaveLength(0);
+    expect(s.captureErrors.map((c) => c.cause)).toEqual(['error', 'guideOff', 'other']);
+    expect(s.captureErrors.map((c) => c.prior?.line ?? null)).toEqual([1, null, null]);
+    expect(s.captureErrors[0].text).toMatch(/Error reported capturing image$/);
   });
 
   it('treats a capture failure with no stop nearby as a camera error', () => {

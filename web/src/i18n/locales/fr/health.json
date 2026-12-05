@@ -39,11 +39,15 @@
     "backlashTip": "Backlash Dec mesuré : avertissement au-delà de {{warn}} ms, problème au-delà de {{problem}} ms.",
     "calibrationTip": "Une erreur d'orthogonalité au-delà de {{deg}}° ou une calibration incomplète est un avertissement ; une calibration échouée est un problème.",
     "appTip": "Toute requête d'action refusée par PHD2 est un avertissement.",
-    "explainedTip": "Lignes d'erreur à cause connue et sans gravité : le Guiding Assistant qui coupe la sortie de guidage, le bouton Stop ou une déconnexion."
+    "explainedTip": "Lignes d'erreur à cause connue et sans gravité : le Guiding Assistant qui coupe la sortie de guidage, le bouton Stop ou une déconnexion.",
+    "capture": "Erreurs de capture",
+    "captureSub": "poses terminées en erreur",
+    "captureTip": "Chaque pose que PHD2 signale comme terminée en erreur (« Error reported capturing image ») est un avertissement."
   },
   "lanes": {
     "activity": "Activité",
     "errors": "Erreurs",
+    "capture": "Capture",
     "lostStar": "Étoile perdue",
     "setup": "Cal. & réglages",
     "app": "App d'acquisition"
@@ -53,7 +57,9 @@
     "cal": "Calibration · section {{section}}",
     "ga": "Guiding Assistant"
   },
-  "timelineHint": "Faites glisser sur la frise pour choisir une plage horaire.",
+  "timelineHint": "Faites glisser sur la frise pour choisir une plage horaire. Double-cliquez pour réinitialiser.",
+  "timelineReset": "Réinitialiser",
+  "timelineResetTooltip": "Effacer la plage choisie (ou double-cliquer sur la frise)",
   "list": {
     "limits": "Limites",
     "filterAll": "Tous",
@@ -68,7 +74,6 @@
     "nothing": "Rien à signaler",
     "hidden_one": "{{n}} ligne hors plage masquée",
     "hidden_other": "{{n}} lignes hors plage masquées",
-    "clearRange": "Effacer",
     "openSection": "Section {{n}}",
     "debugLog": "Log debug",
     "copy": "Copier",
@@ -97,7 +102,8 @@
     "incomplete": "incomplète",
     "failed": "échouée",
     "refused": "refusée",
-    "any": "toute"
+    "any": "toute",
+    "capture": "Erreur de capture"
   },
   "kinds": {
     "pulseGuideFailed": "Échec de la commande pulse guide",
@@ -113,7 +119,8 @@
     "lostStarGuiding": "Étoile perdue en guidage",
     "lostStarLooping": "Étoile perdue en boucle",
     "appRefused": "App d'acquisition : {{label}}",
-    "explained": "Expliquées"
+    "explained": "Expliquées",
+    "captureError": "Erreur de capture signalée"
   },
   "devices": {
     "mount": "Monture",
@@ -132,7 +139,9 @@
     "ga": "Guiding Assistant",
     "guideOff": "sortie de guidage coupée",
     "stop": "Stop",
-    "disconnect": "déconnexion"
+    "disconnect": "déconnexion",
+    "error": "erreur",
+    "other": "aucune cause enregistrée"
   },
   "info": {
     "manual": "Manuel PHD2",
@@ -154,7 +163,8 @@
     "lostStarGuiding": "Frames où PHD2 a perdu l'étoile guide (SNR faible, HFD faible, mass faible ou mass modifiée). Une mauvaise mise au point et des nuages fins en sont des causes fréquentes. PHD2 attend le retour de l'étoile.",
     "lostStarLooping": "Messages d'étoile perdue en boucle, hors guidage. Généralement sans gravité, par exemple pendant un pointage ou la mise au point.",
     "appRefused": "PHD2 a refusé une requête de l'app d'acquisition (NINA, SGP, APT…), généralement parce qu'elle est arrivée au mauvais moment.",
-    "explained": "Lignes d'erreur à cause connue et sans gravité : le Guiding Assistant qui coupe la sortie de guidage, le bouton Stop ou une déconnexion."
+    "explained": "Lignes d'erreur à cause connue et sans gravité : le Guiding Assistant qui coupe la sortie de guidage, le bouton Stop ou une déconnexion.",
+    "captureError": "PHD2 a signalé qu'une pose s'est terminée en erreur. C'est normal juste après Arrêt, une déconnexion ou la désactivation de la sortie de guidage. Sinon, cela indique en général un problème de caméra, de pilote ou de connexion USB."
   },
   "overlay": {
     "label": "Incidents",

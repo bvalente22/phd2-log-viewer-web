@@ -1,11 +1,12 @@
 import type { DebugLine, Device } from './debugScan';
 
 export type Severity = 'problem' | 'warning' | 'info';
-export type Category = 'error' | 'lostStar' | 'setup' | 'app' | 'explained';
+export type Category = 'error' | 'capture' | 'lostStar' | 'setup' | 'app' | 'explained';
 
 export type IssueKind =
   | 'pulseGuideFailed' | 'connectFailed' | 'cameraFailed' | 'slewing' | 'starSelectFailed'
   | 'otherError' | 'alert'
+  | 'captureError'
   | 'calibrationFailed' | 'calibrationIncomplete' | 'orthogonality' | 'calAdvisory'
   | 'calibration' | 'backlash'
   | 'lostStarGuiding' | 'lostStarLooping'
@@ -82,6 +83,8 @@ export interface HealthSummary {
   lostStar: { frames: number; total: number; pct: number; severity: Severity } | null;
   backlash: { ms: number; severity: Severity } | null;
   calibration: { completed: number; total: number; worstOrthoDeg: number | null; severity: Severity } | null;
+  /** Exposures PHD2 reported as ended in error; null without a debug log. */
+  capture: { count: number; severity: Severity } | null;
   /** null without a debug log. */
   app: { refused: number; severity: Severity } | null;
   /** null without a debug log. */

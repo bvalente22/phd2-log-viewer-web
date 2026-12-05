@@ -31,6 +31,7 @@ export const DOCS: Record<IssueKind | 'cameraConnect', string> = {
   connectFailed: `${TS}#Problems-_Mount_Control`,
   cameraConnect: `${TS}#Problems-_Camera_Timeouts`,
   cameraFailed: `${TS}#Problems-_Camera_Timeouts`,
+  captureError: `${TS}#Problems-_Camera_Timeouts`,
   slewing: `${TS}#Problems-_Alerts`,
   starSelectFailed: `${TS}#Problems-Hot_Pixels`,
   otherError: `${TS}#Problems-_General_trouble-shooting`,

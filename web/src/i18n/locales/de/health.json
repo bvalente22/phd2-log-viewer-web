@@ -39,11 +39,15 @@
     "backlashTip": "Gemessener Dec-Backlash: Warnung über {{warn}} ms, Problem über {{problem}} ms.",
     "calibrationTip": "Ein Orthogonalitätsfehler über {{deg}}° oder eine unvollständige Kalibrierung ist eine Warnung; eine fehlgeschlagene Kalibrierung ist ein Problem.",
     "appTip": "Jede von PHD2 abgelehnte Aktionsanfrage ist eine Warnung.",
-    "explainedTip": "Fehlerzeilen mit bekannter, harmloser Ursache: der Guiding Assistant schaltet die Guide-Ausgabe ab, die Stop-Taste oder eine Trennung."
+    "explainedTip": "Fehlerzeilen mit bekannter, harmloser Ursache: der Guiding Assistant schaltet die Guide-Ausgabe ab, die Stop-Taste oder eine Trennung.",
+    "capture": "Aufnahmefehler",
+    "captureSub": "Belichtungen mit Fehler beendet",
+    "captureTip": "Jede Belichtung, die PHD2 als mit Fehler beendet meldet („Error reported capturing image“), ist eine Warnung."
   },
   "lanes": {
     "activity": "Aktivität",
     "errors": "Fehler",
+    "capture": "Aufnahme",
     "lostStar": "Stern verloren",
     "setup": "Kal. & Setup",
     "app": "Aufnahme-App"
@@ -53,7 +57,9 @@
     "cal": "Kalibrierung · Abschnitt {{section}}",
     "ga": "Guiding Assistant"
   },
-  "timelineHint": "Über die Zeitleiste ziehen, um einen Zeitraum zu wählen.",
+  "timelineHint": "Über die Zeitleiste ziehen, um einen Zeitraum zu wählen. Doppelklick setzt zurück.",
+  "timelineReset": "Zurücksetzen",
+  "timelineResetTooltip": "Gewählten Zeitraum aufheben (oder Doppelklick auf die Zeitleiste)",
   "list": {
     "limits": "Grenzwerte",
     "filterAll": "Alle",
@@ -68,7 +74,6 @@
     "nothing": "Nichts zu melden",
     "hidden_one": "{{n}} Zeile außerhalb des Bereichs ausgeblendet",
     "hidden_other": "{{n}} Zeilen außerhalb des Bereichs ausgeblendet",
-    "clearRange": "Aufheben",
     "openSection": "Abschnitt {{n}}",
     "debugLog": "Debug-Log",
     "copy": "Kopieren",
@@ -97,7 +102,8 @@
     "incomplete": "unvollständig",
     "failed": "fehlgeschlagen",
     "refused": "abgelehnt",
-    "any": "jeder"
+    "any": "jeder",
+    "capture": "Aufnahmefehler"
   },
   "kinds": {
     "pulseGuideFailed": "Pulse-Guide-Befehl fehlgeschlagen",
@@ -113,7 +119,8 @@
     "lostStarGuiding": "Stern beim Guiding verloren",
     "lostStarLooping": "Stern beim Looping verloren",
     "appRefused": "Aufnahme-App: {{label}}",
-    "explained": "Erklärt"
+    "explained": "Erklärt",
+    "captureError": "Aufnahmefehler gemeldet"
   },
   "devices": {
     "mount": "Montierung",
@@ -132,7 +139,9 @@
     "ga": "Guiding Assistant",
     "guideOff": "Guide-Ausgabe aus",
     "stop": "Stop",
-    "disconnect": "Trennung"
+    "disconnect": "Trennung",
+    "error": "Fehler",
+    "other": "keine Ursache protokolliert"
   },
   "info": {
     "manual": "PHD2-Handbuch",
@@ -154,7 +163,8 @@
     "lostStarGuiding": "Frames, in denen PHD2 den Leitstern verloren hat (SNR niedrig, HFD niedrig, Mass niedrig oder Mass geändert). Schlechter Fokus und dünne Wolken sind häufige Ursachen. PHD2 wartet, bis der Stern zurückkehrt.",
     "lostStarLooping": "Meldungen über verlorene Sterne beim Looping, außerhalb des Guidings. Meist harmlos, etwa beim Schwenken oder Fokussieren.",
     "appRefused": "PHD2 hat eine Anfrage der Aufnahme-App (NINA, SGP, APT…) abgelehnt, meist weil sie zum falschen Zeitpunkt kam.",
-    "explained": "Fehlerzeilen mit bekannter, harmloser Ursache: der Guiding Assistant schaltet die Guide-Ausgabe ab, die Stop-Taste oder eine Trennung."
+    "explained": "Fehlerzeilen mit bekannter, harmloser Ursache: der Guiding Assistant schaltet die Guide-Ausgabe ab, die Stop-Taste oder eine Trennung.",
+    "captureError": "PHD2 hat gemeldet, dass eine Belichtung mit einem Fehler endete. Direkt nach Stopp, einer Trennung oder abgeschalteter Guiding-Ausgabe ist das normal. Sonst deutet es meist auf die Kamera, ihren Treiber oder die USB-Verbindung hin."
   },
   "overlay": {
     "label": "Probleme",

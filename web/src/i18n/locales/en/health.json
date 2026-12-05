@@ -39,11 +39,15 @@
     "backlashTip": "Measured Dec backlash: warning above {{warn}} ms, problem above {{problem}} ms.",
     "calibrationTip": "Orthogonality error above {{deg}}° or an incomplete calibration is a warning; a failed calibration is a problem.",
     "appTip": "Any action request PHD2 refused is a warning.",
-    "explainedTip": "Error lines with a known, harmless cause: the Guiding Assistant turning guide output off, the Stop button, or a disconnect."
+    "explainedTip": "Error lines with a known, harmless cause: the Guiding Assistant turning guide output off, the Stop button, or a disconnect.",
+    "capture": "Capture errors",
+    "captureSub": "exposures ended in error",
+    "captureTip": "Each exposure PHD2 reported as ended in error (“Error reported capturing image”) is a warning."
   },
   "lanes": {
     "activity": "Activity",
     "errors": "Errors",
+    "capture": "Capture",
     "lostStar": "Lost star",
     "setup": "Cal & setup",
     "app": "Imaging app"
@@ -53,7 +57,9 @@
     "cal": "Calibration · section {{section}}",
     "ga": "Guiding Assistant"
   },
-  "timelineHint": "Drag across the timeline to pick a time range.",
+  "timelineHint": "Drag across the timeline to pick a time range. Double-click to reset.",
+  "timelineReset": "Reset",
+  "timelineResetTooltip": "Clear the picked time range (or double-click the timeline)",
   "list": {
     "limits": "Limits",
     "filterAll": "All",
@@ -68,7 +74,6 @@
     "nothing": "Nothing to report",
     "hidden_one": "{{n}} row outside the range hidden",
     "hidden_other": "{{n}} rows outside the range hidden",
-    "clearRange": "Clear",
     "openSection": "Section {{n}}",
     "debugLog": "Debug log",
     "copy": "Copy",
@@ -97,7 +102,8 @@
     "incomplete": "incomplete",
     "failed": "failed",
     "refused": "refused",
-    "any": "any"
+    "any": "any",
+    "capture": "Capture error"
   },
   "kinds": {
     "pulseGuideFailed": "Pulse-guide command failed",
@@ -113,7 +119,8 @@
     "lostStarGuiding": "Lost star while guiding",
     "lostStarLooping": "Lost star while looping",
     "appRefused": "Imaging app: {{label}}",
-    "explained": "Explained"
+    "explained": "Explained",
+    "captureError": "Capture error reported"
   },
   "devices": {
     "mount": "Mount",
@@ -132,7 +139,9 @@
     "ga": "Guiding Assistant",
     "guideOff": "guide output off",
     "stop": "Stop",
-    "disconnect": "disconnect"
+    "disconnect": "disconnect",
+    "error": "error",
+    "other": "no cause logged"
   },
   "info": {
     "manual": "PHD2 manual",
@@ -154,7 +163,8 @@
     "lostStarGuiding": "Frames where PHD2 lost the guide star (low SNR, low HFD, low mass or a mass change). Poor focus and thin cloud are common causes. PHD2 waits for the star to return.",
     "lostStarLooping": "Lost-star messages while looping, outside guiding. Usually harmless, for example while slewing or focusing.",
     "appRefused": "PHD2 refused a request from the imaging app (NINA, SGP, APT…), usually because it arrived at the wrong moment.",
-    "explained": "Error lines with a known, harmless cause: the Guiding Assistant turning guide output off, the Stop button, or a disconnect."
+    "explained": "Error lines with a known, harmless cause: the Guiding Assistant turning guide output off, the Stop button, or a disconnect.",
+    "captureError": "PHD2 reported that an exposure ended in error. One right after Stop, a disconnect or guide output being switched off is expected. Others usually point to the camera, its driver or the USB connection."
   },
   "overlay": {
     "label": "Issues",
