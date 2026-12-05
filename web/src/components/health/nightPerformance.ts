@@ -71,7 +71,7 @@ export interface NightPerformance {
   worst: PerfSection;
   /** Seconds of guiding in the counted sections. */
   guidedSec: number;
-  /** Straight-line fit of the sections' Total RMS over time (null with fewer than two). */
+  /** Robust straight-line fit of the sections' Total RMS over time (null with fewer than two). */
   trend: LinearFit | null;
   calibrationsMs: number[];
   /** Times the mount changed pier side between two sections. */
@@ -105,6 +105,57 @@ export function linearFit(points: TrendPoint[]): LinearFit | null {
   if (sxx <= 0) return null;
   const b = sxy / sxx;
   return { slopePerHour: b, at: (ms) => my + b * (ms / H - mx) };
+}
+
+const median = (a: number[]): number => {
+  const s = [...a].sort((x, y) => x - y);
+  const m = s.length >> 1;
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+};
+
+/** Tukey bisquare tuning constant (95% efficiency on clean data). */
+const BISQUARE_C = 4.685;
+
+/**
+ * A straight line that a few bad sections can't drag: a Theil–Sen start (the
+ * median of the slopes between every pair of points, each point counted once,
+ * so one long bad section is still one vote), then refined by least squares
+ * weighted by frames × Tukey bisquare, which gives zero weight to points far
+ * off the line (more than ~4.7 robust standard deviations). Falls back to the
+ * plain weighted fit with fewer than three points.
+ */
+export function robustFit(points: TrendPoint[]): LinearFit | null {
+  const pts = points.filter((p) => p.w > 0);
+  if (pts.length < 3) return linearFit(pts);
+  const H = 3_600_000;
+  const slopes: number[] = [];
+  for (let i = 0; i < pts.length; i++) {
+    for (let j = i + 1; j < pts.length; j++) {
+      const dx = (pts[j].t - pts[i].t) / H;
+      if (dx !== 0) slopes.push((pts[j].v - pts[i].v) / dx);
+    }
+  }
+  if (slopes.length === 0) return null;
+  let b = median(slopes);
+  let a = median(pts.map((p) => p.v - b * (p.t / H)));
+  for (let iter = 0; iter < 20; iter++) {
+    const r = pts.map((p) => p.v - (a + b * (p.t / H)));
+    const scale = 1.4826 * median(r.map(Math.abs));
+    if (scale < 1e-12) break; // the points sit on the line
+    const reweighted = pts.map((p, k) => {
+      const u = r[k] / (BISQUARE_C * scale);
+      return { ...p, w: Math.abs(u) < 1 ? p.w * (1 - u * u) ** 2 : 0 };
+    });
+    const f = linearFit(reweighted);
+    if (!f) break;
+    const nb = f.slopePerHour;
+    const na = f.at(0);
+    const done = Math.abs(nb - b) < 1e-9 && Math.abs(na - a) < 1e-9;
+    b = nb;
+    a = na;
+    if (done) break;
+  }
+  return { slopePerHour: b, at: (ms) => a + b * (ms / H) };
 }
 
 /** Gaussian-weighted moving average of the points, sampled at `n + 1` times from t0 to t1. */
@@ -223,7 +274,7 @@ export function computeNightPerformance(
     best: byTotal[0],
     worst: byTotal[byTotal.length - 1],
     guidedSec: counted.reduce((a, s) => a + s.guidedSec, 0),
-    trend: linearFit(counted.map((s) => ({ t: (s.startMs + s.endMs) / 2, v: s.total, w: s.frames }))),
+    trend: robustFit(counted.map((s) => ({ t: (s.startMs + s.endMs) / 2, v: s.total, w: s.frames }))),
     calibrationsMs,
     flipsMs,
     startMs,

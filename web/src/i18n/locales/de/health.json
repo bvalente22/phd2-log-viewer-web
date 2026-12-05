@@ -185,7 +185,7 @@
     "dec": "Dec",
     "trend": "Trend",
     "trendSub": "{{from}} → {{to}} (Ausgleich)",
-    "trendTip": "Ausgleichsgerade durch das Gesamt-RMS jedes Abschnitts über die Nacht, nach Frames gewichtet.",
+    "trendTip": "Robuste Ausgleichsgerade durch das Gesamt-RMS jedes Abschnitts über die Nacht, nach Frames gewichtet. Abschnitte weit abseits der Geraden werden ignoriert, damit ein Ausreißer den Trend nicht verzerrt.",
     "bestWorst": "Bester · Schlechtester Abschnitt",
     "bestWorstSub": "§{{best}} {{bestAt}} · §{{worst}} {{worstAt}}",
     "guided": "Gezähltes Guiding",

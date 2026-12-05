@@ -185,7 +185,7 @@
     "dec": "Dec",
     "trend": "趋势",
     "trendSub": "{{from}} → {{to}}（拟合）",
-    "trendTip": "对整晚各段总 RMS 的直线拟合，按 frame 加权。",
+    "trendTip": "对整晚各段总 RMS 的稳健直线拟合，按 frame 加权。远离直线的段会被忽略，单个异常值不会拉偏趋势。",
     "bestWorst": "最佳 · 最差段",
     "bestWorstSub": "§{{best}} {{bestAt}} · §{{worst}} {{worstAt}}",
     "guided": "计入的导星时间",

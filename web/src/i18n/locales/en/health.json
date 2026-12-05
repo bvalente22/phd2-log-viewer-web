@@ -185,7 +185,7 @@
     "dec": "Dec",
     "trend": "Trend",
     "trendSub": "{{from}} → {{to}} (fit)",
-    "trendTip": "Straight-line fit of each section's Total RMS over the night, weighted by frames.",
+    "trendTip": "Robust straight-line fit of each section's Total RMS over the night, weighted by frames. Sections far off the line (a bad stretch) are ignored, so one outlier can't drag the trend.",
     "bestWorst": "Best · Worst section",
     "bestWorstSub": "§{{best}} {{bestAt}} · §{{worst}} {{worstAt}}",
     "guided": "Guiding counted",
