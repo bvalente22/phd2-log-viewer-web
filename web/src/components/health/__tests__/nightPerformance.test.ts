@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  BIN_MS, computeNightPerformance, linearFit, smoothTrend,
+  BIN_MS, computeNightPerformance, linearFit, robustFit, smoothTrend,
 } from '../nightPerformance';
 import { defaultMasks, liveMasks } from '../../sectionRms';
 import { calcRms } from '../../../parser/stats';
@@ -149,6 +149,28 @@ describe('trend helpers', () => {
     expect(f.at(2 * H)).toBeCloseTo(3);
     expect(linearFit([{ t: 0, v: 1, w: 1 }])).toBeNull();
     expect(linearFit([{ t: 5, v: 1, w: 1 }, { t: 5, v: 2, w: 1 }])).toBeNull();
+  });
+
+  it('robustFit ignores one heavy outlier that drags the least-squares line', () => {
+    const H = 3_600_000;
+    // 0.5″ rising 0.05″/h with a little noise, except one long, bad hour at 3.4″.
+    const pts = Array.from({ length: 10 }, (_, h) => ({
+      t: h * H, v: 0.5 + 0.05 * h + (h % 2 ? 0.02 : -0.02), w: 500,
+    }));
+    pts[1] = { t: H, v: 3.4, w: 1000 };
+    expect(linearFit(pts)!.slopePerHour).toBeLessThan(-0.05); // dragged downhill
+    const f = robustFit(pts)!;
+    expect(f.slopePerHour).toBeCloseTo(0.05, 2);
+    expect(f.at(5 * H)).toBeCloseTo(0.75, 1);
+  });
+
+  it('robustFit matches the weighted fit on clean data, and handles small inputs', () => {
+    const H = 3_600_000;
+    const pts = [0, 1, 2, 3, 4].map((h) => ({ t: h * H, v: 1 + 0.1 * h, w: 10 + h }));
+    expect(robustFit(pts)!.slopePerHour).toBeCloseTo(0.1, 6);
+    expect(robustFit(pts.slice(0, 2))!.slopePerHour).toBeCloseTo(0.1, 6);
+    expect(robustFit(pts.slice(0, 1))).toBeNull();
+    expect(robustFit([0, 0, 0].map(() => ({ t: H, v: 1, w: 1 })))).toBeNull();
   });
 
   it('smoothTrend stays flat on flat data and spans t0 → t1', () => {

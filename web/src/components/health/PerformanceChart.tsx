@@ -6,7 +6,7 @@ import { raDecColors } from '../../themes';
 import { fmtDuration, fmtInteger, fmtNumber } from '../../i18n/format';
 import { fmtClock } from './healthText';
 import {
-  linearFit, smoothTrend, type NightPerformance, type PerfSection, type TrendPoint,
+  robustFit, smoothTrend, type NightPerformance, type PerfSection, type TrendPoint,
 } from './nightPerformance';
 import { signed } from './useNightPerformance';
 
@@ -89,6 +89,7 @@ export function PerformanceChart({
   const decimals = step < 0.1 ? 2 : step < 1 ? 1 : 0;
 
   const marks: ReactNode[] = [];
+  const slopeLabels: { axis: Axis; text: string; y: number }[] = [];
   // Trend lines first, under the dots.
   if (trend !== 'off' && points.length >= 2) {
     const a0 = points[0].startMs;
@@ -98,7 +99,7 @@ export function PerformanceChart({
       let line: [number, number][] = [];
       let label: string | null = null;
       if (trend === 'straight') {
-        const f = linearFit(pts);
+        const f = robustFit(pts);
         if (f) {
           line = [[a0, f.at(a0)], [a1, f.at(a1)]];
           label = `${signed(fmt, f.slopePerHour)}/h`;
@@ -112,14 +113,19 @@ export function PerformanceChart({
         <path key={`trend-${a}`} d={d} fill="none" stroke={color[a]} strokeWidth={a === 'total' ? 2.2 : 1.4}
           strokeDasharray="7 4" opacity={0.9} className="pointer-events-none" />,
       );
-      if (label) {
-        const last = line[line.length - 1];
-        marks.push(
-          <text key={`slope-${a}`} x={R + 6} y={Y(Math.max(0, last[1])) + 4} fontSize={10.5} fontWeight={600}
-            fill={color[a]} className="pointer-events-none">{label}</text>,
-        );
-      }
+      if (label) slopeLabels.push({ axis: a, text: label, y: Y(Math.max(0, line[line.length - 1][1])) + 4 });
     }
+  }
+  // Slope labels sit at the lines' right ends; push them apart where lines meet.
+  slopeLabels.sort((p, q) => p.y - q.y);
+  for (let k = 1; k < slopeLabels.length; k++) {
+    slopeLabels[k].y = Math.max(slopeLabels[k].y, slopeLabels[k - 1].y + 12);
+  }
+  for (const l of slopeLabels) {
+    marks.push(
+      <text key={`slope-${l.axis}`} x={R + 6} y={l.y} fontSize={10.5} fontWeight={600}
+        fill={color[l.axis]} className="pointer-events-none">{l.text}</text>,
+    );
   }
   for (const a of ['dec', 'ra'] as const) {
     if (!show[a]) continue;
@@ -182,10 +188,13 @@ export function PerformanceChart({
             <text x={X(m)} y={H + 14} textAnchor="middle" fontSize={10} fill="currentColor" className="text-slate-500">{fmtClock(m)}</text>
           </g>
         ))}
-        {perf.flipsMs.map((ms) => (
+        {perf.flipsMs.map((ms, k) => (
           <g key={`f${ms}`} className="pointer-events-none">
             <line x1={X(ms)} x2={X(ms)} y1={PAD_T} y2={H} stroke="var(--nh-quiet)" strokeDasharray="1 3" />
-            <text x={X(ms) + 3} y={PAD_T + 8} fontSize={9.5} fill="var(--nh-quiet)">⇋ {t('perf.flip')}</text>
+            {/* One label for flips close together (a flip back and forth). */}
+            {(k === 0 || X(ms) - X(perf.flipsMs[k - 1]) > 40) && (
+              <text x={X(ms) + 3} y={PAD_T + 8} fontSize={9.5} fill="var(--nh-quiet)">⇋ {t('perf.flip')}</text>
+            )}
           </g>
         ))}
         {perf.calibrationsMs.map((ms) => (

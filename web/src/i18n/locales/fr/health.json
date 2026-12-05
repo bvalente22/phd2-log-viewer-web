@@ -185,7 +185,7 @@
     "dec": "Dec",
     "trend": "Tendance",
     "trendSub": "{{from}} → {{to}} (ajustement)",
-    "trendTip": "Droite ajustée au RMS total de chaque section au fil de la nuit, pondérée par frames.",
+    "trendTip": "Droite robuste ajustée au RMS total de chaque section au fil de la nuit, pondérée par frames. Les sections très éloignées de la droite sont ignorées, pour qu'une valeur aberrante ne fausse pas la tendance.",
     "bestWorst": "Meilleure · Pire section",
     "bestWorstSub": "§{{best}} {{bestAt}} · §{{worst}} {{worstAt}}",
     "guided": "Guidage compté",
