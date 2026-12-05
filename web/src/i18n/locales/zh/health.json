@@ -217,6 +217,9 @@
     "edited": "你的排除",
     "open": "点击打开此段",
     "none": "没有可测量的导星段：每段都不足 30 秒、属于 Guiding Assistant 运行，或没有剩余 frame。",
-    "summary": "RMS {{total}}（RA {{ra}}，Dec {{dec}}）· 趋势 {{slope}}/h · {{sections}} 段中计入 {{counted}} 段"
+    "summary": "RMS {{total}}（RA {{ra}}，Dec {{dec}}）· 趋势 {{slope}}/h · {{sections}} 段中计入 {{counted}} 段",
+    "tiles": "概要方块",
+    "tileShow": "显示 {{name}} 方块",
+    "tileHide": "隐藏 {{name}} 方块"
   }
 }

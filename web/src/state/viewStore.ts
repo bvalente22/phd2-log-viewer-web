@@ -15,6 +15,10 @@ export type SettlingPolicy = 'desktop' | 'web';
  * The policy a guiding section gets the first time it is viewed (GuideGraph),
  * so its stats match the desktop PHD2 Log Viewer.
  */
+/** The RMS tiles of Night health's Performance summary. */
+export interface PerfTiles { total: boolean; ra: boolean; dec: boolean }
+export const DEFAULT_PERF_TILES: PerfTiles = { total: true, ra: true, dec: true };
+
 export const DEFAULT_SETTLING_POLICY: SettlingPolicy = 'desktop';
 
 /** The settling-exclusion mask a policy produces on its own (no manual edits). */
@@ -131,6 +135,8 @@ interface ViewState {
   issueOverlay: boolean;
   /** Which Night health categories the overlay draws. */
   issueCats: IssueCategories;
+  /** Night health → Performance: which RMS tiles the summary row shows. */
+  perfTiles: PerfTiles;
   /**
    * Active visual theme. Drives both the page chrome (via a
    * `data-theme=...` attribute set on <html>; CSS in index.css overrides
@@ -173,6 +179,7 @@ interface ViewState {
   setSidebarWidth: (n: number) => void;
   setTheme: (t: ThemeId) => void;
   setIssueOverlay: (b: boolean) => void;
+  togglePerfTile: (k: keyof PerfTiles) => void;
   toggleIssueCat: (c: keyof IssueCategories) => void;
   setSwapRaDec: (b: boolean) => void;
   setImagingScale: (n: number) => void;
@@ -233,6 +240,7 @@ export const useViewStore = create<ViewState>()(persist((set, get) => ({
   lastStarTraces: { mass: true, snr: false },
   issueOverlay: false,
   issueCats: DEFAULT_ISSUE_CATS,
+  perfTiles: DEFAULT_PERF_TILES,
   theme: DEFAULT_THEME,
   swapRaDec: false,
   imagingScale: 1.0,
@@ -253,6 +261,7 @@ export const useViewStore = create<ViewState>()(persist((set, get) => ({
   setSidebarWidth: (n) => set({ sidebarWidth: clampSidebarWidth(n) }),
   setTheme: (t) => set({ theme: t }),
   setIssueOverlay: (b) => set({ issueOverlay: b }),
+  togglePerfTile: (k) => set((s) => ({ perfTiles: { ...s.perfTiles, [k]: !s.perfTiles[k] } })),
   toggleIssueCat: (c) => set((s) => ({ issueCats: { ...s.issueCats, [c]: !s.issueCats[c] } })),
   setSwapRaDec: (b) => set({ swapRaDec: b }),
   setImagingScale: (n) => set({ imagingScale: n }),
@@ -423,16 +432,21 @@ export const useViewStore = create<ViewState>()(persist((set, get) => ({
     lastStarTraces: s.lastStarTraces,
     issueOverlay: s.issueOverlay,
     issueCats: s.issueCats,
+    perfTiles: s.perfTiles,
     theme: s.theme,
     swapRaDec: s.swapRaDec,
     imagingScale: s.imagingScale,
     seeingFwhm: s.seeingFwhm,
     rememberImaging: s.rememberImaging,
   }),
-  // Shallow merge, except the overlay's category map: settings saved before a
-  // category existed keep the new category's default instead of reading it as off.
+  // Shallow merge, except the overlay's category map and the Performance tiles: settings saved before a
+  // key existed keep its default instead of reading it as off.
   merge: (persisted, current) => {
     const p = (persisted ?? {}) as Partial<ViewState>;
-    return { ...current, ...p, issueCats: { ...DEFAULT_ISSUE_CATS, ...p.issueCats } };
+    return {
+      ...current, ...p,
+      issueCats: { ...DEFAULT_ISSUE_CATS, ...p.issueCats },
+      perfTiles: { ...DEFAULT_PERF_TILES, ...p.perfTiles },
+    };
   },
 }));

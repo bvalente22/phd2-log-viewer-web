@@ -217,6 +217,9 @@
     "edited": "tus exclusiones",
     "open": "Haz clic para abrir esta sección",
     "none": "No hay sección de guiado que medir: todas duran menos de 30 s, son del Guiding Assistant o no les quedan frames.",
-    "summary": "RMS {{total}} (RA {{ra}}, Dec {{dec}}) · tendencia {{slope}}/h · {{counted}} de {{sections}} secciones"
+    "summary": "RMS {{total}} (RA {{ra}}, Dec {{dec}}) · tendencia {{slope}}/h · {{counted}} de {{sections}} secciones",
+    "tiles": "Recuadros de resumen",
+    "tileShow": "Mostrar el recuadro {{name}}",
+    "tileHide": "Ocultar el recuadro {{name}}"
   }
 }

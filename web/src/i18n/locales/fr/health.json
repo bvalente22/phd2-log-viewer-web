@@ -217,6 +217,9 @@
     "edited": "vos exclusions",
     "open": "Cliquez pour ouvrir cette section",
     "none": "Aucune section de guidage à mesurer : chacune dure moins de 30 s, est un passage du Guiding Assistant ou n'a plus de frames.",
-    "summary": "RMS {{total}} (RA {{ra}}, Dec {{dec}}) · tendance {{slope}}/h · {{counted}} sur {{sections}} sections"
+    "summary": "RMS {{total}} (RA {{ra}}, Dec {{dec}}) · tendance {{slope}}/h · {{counted}} sur {{sections}} sections",
+    "tiles": "Cases de synthèse",
+    "tileShow": "Afficher la case {{name}}",
+    "tileHide": "Masquer la case {{name}}"
   }
 }

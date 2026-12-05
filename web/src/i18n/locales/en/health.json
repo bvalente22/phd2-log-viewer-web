@@ -217,6 +217,9 @@
     "edited": "your exclusions",
     "open": "Click to open this section",
     "none": "No guiding section to measure: each is under 30 s, a Guiding Assistant run, or has no frames left.",
-    "summary": "RMS {{total}} (RA {{ra}}, Dec {{dec}}) · trend {{slope}}/h · {{counted}} of {{sections}} sections"
+    "summary": "RMS {{total}} (RA {{ra}}, Dec {{dec}}) · trend {{slope}}/h · {{counted}} of {{sections}} sections",
+    "tiles": "Summary tiles",
+    "tileShow": "Show the {{name}} tile",
+    "tileHide": "Hide the {{name}} tile"
   }
 }

@@ -184,8 +184,8 @@ function Tabs({
       aria-selected={tab === id}
       onClick={() => onTab(id)}
       data-testid={`health-tab-${id}`}
-      className={`-mb-px flex items-center gap-1.5 border-b-2 px-3 py-1.5 ${
-        tab === id ? 'nh-tab-on font-semibold text-slate-100' : 'border-transparent text-slate-400 hover:text-slate-200'
+      className={`nh-tab flex items-center gap-1.5 rounded-t-md px-4 py-1.5 text-[13px] font-semibold ${
+        tab === id ? 'nh-tab-on' : 'text-slate-300'
       }`}
     >
       <span aria-hidden>{icon}</span>
@@ -193,13 +193,16 @@ function Tabs({
       {badges}
     </button>
   );
+  const badge = (cls: string, n: number) => (
+    <span className={`${cls} min-w-[18px] rounded px-1 text-center text-[10.5px] font-bold leading-4 tabular-nums`}>{fmtInteger(n)}</span>
+  );
   return (
-    <div className="flex gap-1 border-b border-slate-800 px-3 text-xs" role="tablist">
+    <div className="nh-tabbar flex items-end gap-1.5 px-3 pt-2" role="tablist">
       {item('performance', '◔')}
       {item('issues', '⚠︎', (
         <>
-          {problems > 0 && <span className="nh-chip-problem rounded border px-1 text-[10px] font-semibold leading-4 tabular-nums">{fmtInteger(problems)}</span>}
-          {warnings > 0 && <span className="nh-chip-warning rounded border px-1 text-[10px] font-semibold leading-4 tabular-nums">{fmtInteger(warnings)}</span>}
+          {problems > 0 && badge('nh-badge-problem', problems)}
+          {warnings > 0 && badge('nh-badge-warning', warnings)}
         </>
       ))}
     </div>
