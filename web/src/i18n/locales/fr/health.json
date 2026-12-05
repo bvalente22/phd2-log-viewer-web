@@ -7,7 +7,9 @@
   "allClear": "Aucun problème",
   "entry": {
     "tooltip": "Erreurs, pertes d'étoile, calibration et backlash sur toute la nuit",
-    "reading": "Lecture du log debug…"
+    "reading": "Lecture du log debug…",
+    "rms": "RMS {{value}}",
+    "rmsTooltip": "RMS de guidage sur toute la nuit, pondéré par frames"
   },
   "strip": {
     "debugTooltip": "Inclut le log debug",
@@ -171,5 +173,50 @@
     "tooltip": "Affiche les incidents de cette section sur le graphique. Cliquez sur une marque pour l'ouvrir dans Santé de la nuit.",
     "menuTooltip": "Choisir les incidents à afficher",
     "needsTime": "Nécessite l'heure de début de la section"
+  },
+  "tabs": {
+    "performance": "Performance",
+    "issues": "Erreurs et avertissements"
+  },
+  "perf": {
+    "total": "RMS total",
+    "totalSub": "toute la nuit · pondéré par frames",
+    "ra": "RA",
+    "dec": "Dec",
+    "trend": "Tendance",
+    "trendSub": "{{from}} → {{to}} (ajustement)",
+    "trendTip": "Droite ajustée au RMS total de chaque section au fil de la nuit, pondérée par frames.",
+    "bestWorst": "Meilleure · Pire section",
+    "bestWorstSub": "§{{best}} {{bestAt}} · §{{worst}} {{worstAt}}",
+    "guided": "Guidage compté",
+    "guidedSub": "{{counted}} sur {{total}} sections",
+    "show": "Afficher",
+    "trendLabel": "Tendance",
+    "trendOff": "Non",
+    "trendStraight": "Droite",
+    "trendSmooth": "Lissée",
+    "per": "Par",
+    "perSection": "Section",
+    "perBin": "10 min",
+    "counted": "{{counted}} sur {{total}} sections comptées",
+    "whatCounts": "Ce qui compte",
+    "leftOutTitle": "Exclu du RMS",
+    "leftShort": "Sections de moins de 30 s de guidage",
+    "leftGa": "Passages du Guiding Assistant",
+    "leftZero": "Sections sans frame restante (0″)",
+    "leftCal": "Calibrations",
+    "leftEdits": "Vos exclusions et settling",
+    "used": "appliqués",
+    "gaNote": "Les frames du Guiding Assistant à l'intérieur d'une section sont aussi exclues.",
+    "flip": "flip",
+    "calibration": "Calibration",
+    "notCounted": "Section {{n}} : non comptée",
+    "frames_one": "{{n}} frame",
+    "frames_other": "{{n}} frames",
+    "block": "10 min",
+    "edited": "vos exclusions",
+    "open": "Cliquez pour ouvrir cette section",
+    "none": "Aucune section de guidage à mesurer : chacune dure moins de 30 s, est un passage du Guiding Assistant ou n'a plus de frames.",
+    "summary": "RMS {{total}} (RA {{ra}}, Dec {{dec}}) · tendance {{slope}}/h · {{counted}} sur {{sections}} sections"
   }
 }

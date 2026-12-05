@@ -100,6 +100,16 @@ describe('nightHealthStore', () => {
     expect(useNightHealthStore.getState().health?.issues.length).toBeGreaterThan(0);
   });
 
+  it('opens on the Performance tab, and on Errors & warnings from an issue', () => {
+    const st = useNightHealthStore.getState;
+    st().setTab('issues');
+    st().setOpen(true);
+    expect(st().tab).toBe('performance');
+    st().setOpen(false);
+    st().openAt('err-1');
+    expect(st()).toMatchObject({ open: true, tab: 'issues', focusId: 'err-1' });
+  });
+
   it('closes the view when another log opens, and goes idle with none', async () => {
     open(guideLog(), 'h1');
     resolveMock.mockResolvedValue(null);

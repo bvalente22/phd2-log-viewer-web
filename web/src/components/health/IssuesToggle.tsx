@@ -124,7 +124,9 @@ export function IssuesToggle() {
             className="nh-accent w-full px-3 py-1 text-start hover:bg-slate-800"
             onClick={() => {
               setMenu(false);
+              // From the Issues menu, land on the issues themselves.
               useNightHealthStore.getState().setOpen(true);
+              useNightHealthStore.getState().setTab('issues');
             }}
           >
             {t('title')} ›

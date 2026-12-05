@@ -19,26 +19,51 @@ const sameMask = (a: Uint8Array, b: Uint8Array) => {
   return true;
 };
 
+export interface LiveMask {
+  /** The exclusion mask in force: the live one when viewed, else the default. */
+  mask: Uint8Array;
+  /** The section has been viewed, so it has a live mask in viewStore. */
+  viewed: boolean;
+  /** Its live mask differs from the default first-view settling exclusions. */
+  edited: boolean;
+}
+
 /**
- * Total RMS for every guide session of a log, as the section list shows it.
- * A viewed section uses its live exclusion mask — the same one StatsGrid uses,
- * so the list and the stats footer always agree. An unviewed section uses the
- * mask it WILL get on first view (`defaults`), so its number doesn't jump when
- * it is opened. A wrong-length mask is stale (left by another log) and ignored,
- * matching viewStore's length guards.
+ * The exclusion mask each guide session's RMS uses. A viewed section uses its
+ * live mask (the one StatsGrid uses); an unviewed one uses the mask it WILL get
+ * on first view (`defaults`), so its number doesn't jump when it is opened. A
+ * wrong-length mask is stale (left by another log) and ignored, matching
+ * viewStore's length guards.
+ */
+export function liveMasks(
+  sessions: GuideSession[],
+  exclusions: Map<number, Uint8Array>,
+  defaults: Uint8Array[],
+): LiveMask[] {
+  return sessions.map((s, i) => {
+    const cur = exclusions.get(i);
+    const live = cur && cur.length === s.entries.length ? cur : undefined;
+    return {
+      mask: live ?? defaults[i],
+      viewed: live !== undefined,
+      edited: live !== undefined && !sameMask(live, defaults[i]),
+    };
+  });
+}
+
+/**
+ * Total RMS for every guide session of a log, as the section list shows it,
+ * with each session's `liveMasks` mask — so the list and the stats footer
+ * always agree.
  */
 export function sessionRmsList(
   sessions: GuideSession[],
   exclusions: Map<number, Uint8Array>,
   defaults: Uint8Array[],
 ): SectionRms[] {
-  return sessions.map((s, i) => {
-    const cur = exclusions.get(i);
-    const live = cur && cur.length === s.entries.length ? cur : undefined;
-    return {
-      ...calcRms(s, live ?? defaults[i]),
-      viewed: live !== undefined,
-      edited: live !== undefined && !sameMask(live, defaults[i]),
-    };
-  });
+  return liveMasks(sessions, exclusions, defaults).map((m, i) => ({
+    ...calcRms(sessions[i], m.mask),
+    viewed: m.viewed,
+    edited: m.edited,
+  }));
 }

@@ -7,7 +7,9 @@
   "allClear": "无问题",
   "entry": {
     "tooltip": "整夜的错误、丢星、校准与 backlash",
-    "reading": "正在读取 debug log…"
+    "reading": "正在读取 debug log…",
+    "rms": "RMS {{value}}",
+    "rmsTooltip": "整晚的导星 RMS，按 frame 加权"
   },
   "strip": {
     "debugTooltip": "包含 debug log",
@@ -171,5 +173,50 @@
     "tooltip": "在图表上显示本段的问题。点击标记可在“整夜健康”中打开。",
     "menuTooltip": "选择要显示的问题",
     "needsTime": "需要本段的开始时间"
+  },
+  "tabs": {
+    "performance": "表现",
+    "issues": "错误与警告"
+  },
+  "perf": {
+    "total": "总 RMS",
+    "totalSub": "整晚 · 按 frame 加权",
+    "ra": "RA",
+    "dec": "Dec",
+    "trend": "趋势",
+    "trendSub": "{{from}} → {{to}}（拟合）",
+    "trendTip": "对整晚各段总 RMS 的直线拟合，按 frame 加权。",
+    "bestWorst": "最佳 · 最差段",
+    "bestWorstSub": "§{{best}} {{bestAt}} · §{{worst}} {{worstAt}}",
+    "guided": "计入的导星时间",
+    "guidedSub": "{{total}} 段中计入 {{counted}} 段",
+    "show": "显示",
+    "trendLabel": "趋势",
+    "trendOff": "关",
+    "trendStraight": "直线",
+    "trendSmooth": "平滑",
+    "per": "按",
+    "perSection": "段",
+    "perBin": "10 分钟",
+    "counted": "{{total}} 段中计入 {{counted}} 段",
+    "whatCounts": "计入规则",
+    "leftOutTitle": "未计入 RMS",
+    "leftShort": "导星不足 30 秒的段",
+    "leftGa": "Guiding Assistant 运行",
+    "leftZero": "没有剩余 frame 的段（0″）",
+    "leftCal": "校准",
+    "leftEdits": "你的排除与 settling",
+    "used": "已应用",
+    "gaNote": "段内的 Guiding Assistant frame 也不计入。",
+    "flip": "翻转",
+    "calibration": "校准",
+    "notCounted": "第 {{n}} 段：未计入",
+    "frames_one": "{{n}} 个 frame",
+    "frames_other": "{{n}} 个 frame",
+    "block": "10 分钟",
+    "edited": "你的排除",
+    "open": "点击打开此段",
+    "none": "没有可测量的导星段：每段都不足 30 秒、属于 Guiding Assistant 运行，或没有剩余 frame。",
+    "summary": "RMS {{total}}（RA {{ra}}，Dec {{dec}}）· 趋势 {{slope}}/h · {{sections}} 段中计入 {{counted}} 段"
   }
 }

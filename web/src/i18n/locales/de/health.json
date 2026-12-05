@@ -7,7 +7,9 @@
   "allClear": "Keine Probleme",
   "entry": {
     "tooltip": "Fehler, verlorene Sterne, Kalibrierung und Backlash über die ganze Nacht",
-    "reading": "Debug-Log wird gelesen…"
+    "reading": "Debug-Log wird gelesen…",
+    "rms": "RMS {{value}}",
+    "rmsTooltip": "Guiding-RMS über die ganze Nacht, nach Frames gewichtet"
   },
   "strip": {
     "debugTooltip": "Inklusive Debug-Log",
@@ -171,5 +173,50 @@
     "tooltip": "Zeigt die Probleme dieses Abschnitts im Diagramm. Ein Klick auf eine Markierung öffnet sie im Nacht-Check.",
     "menuTooltip": "Auswählen, welche Probleme angezeigt werden",
     "needsTime": "Benötigt die Startzeit des Abschnitts"
+  },
+  "tabs": {
+    "performance": "Leistung",
+    "issues": "Fehler & Warnungen"
+  },
+  "perf": {
+    "total": "Gesamt-RMS",
+    "totalSub": "ganze Nacht · nach Frames gewichtet",
+    "ra": "RA",
+    "dec": "Dec",
+    "trend": "Trend",
+    "trendSub": "{{from}} → {{to}} (Ausgleich)",
+    "trendTip": "Ausgleichsgerade durch das Gesamt-RMS jedes Abschnitts über die Nacht, nach Frames gewichtet.",
+    "bestWorst": "Bester · Schlechtester Abschnitt",
+    "bestWorstSub": "§{{best}} {{bestAt}} · §{{worst}} {{worstAt}}",
+    "guided": "Gezähltes Guiding",
+    "guidedSub": "{{counted}} von {{total}} Abschnitten",
+    "show": "Zeigen",
+    "trendLabel": "Trend",
+    "trendOff": "Aus",
+    "trendStraight": "Gerade",
+    "trendSmooth": "Geglättet",
+    "per": "Pro",
+    "perSection": "Abschnitt",
+    "perBin": "10 min",
+    "counted": "{{counted}} von {{total}} Abschnitten gezählt",
+    "whatCounts": "Was zählt",
+    "leftOutTitle": "Nicht im RMS enthalten",
+    "leftShort": "Abschnitte unter 30 s Guiding",
+    "leftGa": "Guiding-Assistant-Läufe",
+    "leftZero": "Abschnitte ohne verbleibende Frames (0″)",
+    "leftCal": "Kalibrierungen",
+    "leftEdits": "Ihre Ausschlüsse und settling",
+    "used": "verwendet",
+    "gaNote": "Guiding-Assistant-Frames innerhalb eines Abschnitts werden ebenfalls weggelassen.",
+    "flip": "Flip",
+    "calibration": "Kalibrierung",
+    "notCounted": "Abschnitt {{n}}: nicht gezählt",
+    "frames_one": "{{n}} Frame",
+    "frames_other": "{{n}} Frames",
+    "block": "10 min",
+    "edited": "Ihre Ausschlüsse",
+    "open": "Klicken, um diesen Abschnitt zu öffnen",
+    "none": "Kein Guiding-Abschnitt zum Messen: jeder ist unter 30 s, ein Guiding-Assistant-Lauf oder hat keine Frames mehr.",
+    "summary": "RMS {{total}} (RA {{ra}}, Dec {{dec}}) · Trend {{slope}}/h · {{counted}} von {{sections}} Abschnitten"
   }
 }
