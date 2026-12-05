@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLogStore } from '../../state/logStore';
-import { useViewStore } from '../../state/viewStore';
+import { useViewStore, type PerfTiles } from '../../state/viewStore';
 import {
   useNightHealthStore, type PerfPer, type PerfShow, type PerfTrend,
 } from '../../state/nightHealthStore';
@@ -23,6 +23,8 @@ export function PerformanceTab({ perf }: { perf: NightPerformance | null }) {
   const fmt = useRmsFormat();
   const arcsec = useViewStore((s) => s.scaleMode === 'ARCSEC');
   const swap = useViewStore((s) => s.swapRaDec);
+  const tiles = useViewStore((s) => s.perfTiles);
+  const toggleTile = useViewStore((s) => s.togglePerfTile);
   const { perfTrend, perfPer, perfShow, setPerf } = useNightHealthStore();
   const selectSection = useLogStore((s) => s.selectSection);
 
@@ -38,10 +40,13 @@ export function PerformanceTab({ perf }: { perf: NightPerformance | null }) {
 
   return (
     <div data-testid="perf-tab">
-      <div className="grid grid-cols-3 border-b border-slate-800 lg:grid-cols-6" data-testid="perf-summary">
-        <Tile swatch="var(--nh-total)" label={t('perf.total')} value={fmt(perf.total)} big sub={t('perf.totalSub')} />
-        <Tile swatch={raColor} label={t('perf.ra')} value={fmt(perf.ra)} />
-        <Tile swatch={decColor} label={t('perf.dec')} value={fmt(perf.dec)} />
+      <div className="flex border-b border-slate-800" data-testid="perf-summary">
+        <div className={`grid min-w-0 flex-1 ${TILE_COLS[3 + Object.values(tiles).filter(Boolean).length]}`}>
+        {tiles.total && (
+          <Tile swatch="var(--nh-total)" label={t('perf.total')} value={fmt(perf.total)} big sub={t('perf.totalSub')} />
+        )}
+        {tiles.ra && <Tile swatch={raColor} label={t('perf.ra')} value={fmt(perf.ra)} />}
+        {tiles.dec && <Tile swatch={decColor} label={t('perf.dec')} value={fmt(perf.dec)} />}
         <Tile
           label={t('perf.trend')}
           value={slope == null ? '—' : `${arrow} ${signed(fmt, slope)}/h`}
@@ -63,6 +68,31 @@ export function PerformanceTab({ perf }: { perf: NightPerformance | null }) {
           value={fmtDuration(perf.guidedSec)}
           sub={t('perf.guidedSub', { counted: fmtInteger(perf.counted.length), total: fmtInteger(shown) })}
         />
+        </div>
+        {/* Which RMS tiles to show; remembered like the other view settings. */}
+        <div
+          className="flex flex-none flex-col justify-center gap-0.5 border-s border-slate-800 px-1.5 py-1"
+          role="group"
+          aria-label={t('perf.tiles')}
+          data-testid="perf-tile-toggles"
+        >
+          {([['total', 'var(--nh-total)'], ['ra', raColor], ['dec', decColor]] as [keyof PerfTiles, string][]).map(([k, c]) => (
+            <button
+              key={k}
+              type="button"
+              onClick={() => toggleTile(k)}
+              aria-pressed={tiles[k]}
+              title={t(tiles[k] ? 'perf.tileHide' : 'perf.tileShow', { name: t(`perf.${k}`) })}
+              data-testid={`perf-tile-toggle-${k}`}
+              className={`flex items-center gap-1 rounded px-1.5 text-[10px] leading-4 ${
+                tiles[k] ? 'bg-slate-800 text-slate-200' : 'text-slate-500 line-through hover:text-slate-300'
+              }`}
+            >
+              <span className="inline-block h-[3px] w-2.5 rounded" style={{ backgroundColor: c, opacity: tiles[k] ? 1 : 0.4 }} />
+              {t(`perf.${k}`)}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-3 pb-1 pt-2 text-xs text-slate-400">
@@ -111,6 +141,14 @@ export function PerformanceTab({ perf }: { perf: NightPerformance | null }) {
     </div>
   );
 }
+
+/** Summary grid columns for 3–6 visible tiles (static class names for Tailwind). */
+const TILE_COLS: Record<number, string> = {
+  3: 'grid-cols-3',
+  4: 'grid-cols-2 lg:grid-cols-4',
+  5: 'grid-cols-3 lg:grid-cols-5',
+  6: 'grid-cols-3 lg:grid-cols-6',
+};
 
 function Tile({
   label, value, sub, tip, swatch, big,

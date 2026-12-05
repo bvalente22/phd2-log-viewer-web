@@ -129,3 +129,15 @@ describe('applySettlingPolicy', () => {
     expect(st().settlingPolicy.get(0)).toBeUndefined();
   });
 });
+
+describe('Performance summary tiles', () => {
+  it('togglePerfTile flips one tile, and saved settings without a key keep its default', () => {
+    useViewStore.setState({ perfTiles: { total: true, ra: true, dec: true } });
+    useViewStore.getState().togglePerfTile('total');
+    expect(useViewStore.getState().perfTiles).toEqual({ total: false, ra: true, dec: true });
+
+    const merge = useViewStore.persist.getOptions().merge!;
+    const merged = merge({ perfTiles: { ra: false } }, useViewStore.getState()) as ReturnType<typeof useViewStore.getState>;
+    expect(merged.perfTiles).toEqual({ total: true, ra: false, dec: true });
+  });
+});

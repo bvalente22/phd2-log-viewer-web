@@ -217,6 +217,9 @@
     "edited": "Ihre Ausschlüsse",
     "open": "Klicken, um diesen Abschnitt zu öffnen",
     "none": "Kein Guiding-Abschnitt zum Messen: jeder ist unter 30 s, ein Guiding-Assistant-Lauf oder hat keine Frames mehr.",
-    "summary": "RMS {{total}} (RA {{ra}}, Dec {{dec}}) · Trend {{slope}}/h · {{counted}} von {{sections}} Abschnitten"
+    "summary": "RMS {{total}} (RA {{ra}}, Dec {{dec}}) · Trend {{slope}}/h · {{counted}} von {{sections}} Abschnitten",
+    "tiles": "Übersichtskacheln",
+    "tileShow": "{{name}}-Kachel einblenden",
+    "tileHide": "{{name}}-Kachel ausblenden"
   }
 }
