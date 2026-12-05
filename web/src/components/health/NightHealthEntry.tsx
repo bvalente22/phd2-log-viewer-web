@@ -4,8 +4,9 @@ import { useLogStore } from '../../state/logStore';
 import { useNightHealth, useNightHealthStore } from '../../state/nightHealthStore';
 import { fmtInteger, wrapTip } from '../../i18n/format';
 import { CATEGORY_ICON, issueName } from './healthText';
+import { trendArrow, useNightPerformance, useRmsFormat } from './useNightPerformance';
 
-/** Sidebar card that opens Night health, with the night's problem / warning counts. */
+/** Sidebar card that opens Night health, with the night's RMS and problem / warning counts. */
 export function NightHealthEntry() {
   const { t } = useTranslation('health');
   const health = useNightHealth();
@@ -13,7 +14,10 @@ export function NightHealthEntry() {
   const setOpen = useNightHealthStore((s) => s.setOpen);
   const reading = useNightHealthStore((s) => s.status === 'loading');
   const log = useLogStore((s) => s.log);
+  const perf = useNightPerformance();
+  const fmtRms = useRmsFormat();
   if (!log || !health) return null;
+  const slope = perf?.trend?.slopePerHour ?? 0;
   return (
     <button
       type="button"
@@ -30,6 +34,12 @@ export function NightHealthEntry() {
         <span className="font-medium">{t('title')}</span>
         <span className="ms-auto text-slate-500" aria-hidden>›</span>
       </span>
+      {perf && (
+        <span className="mt-0.5 flex items-center gap-1 text-[11px]" title={wrapTip(t('entry.rmsTooltip'))} data-testid="night-health-rms">
+          <span className="tabular-nums text-slate-300">{t('entry.rms', { value: fmtRms(perf.total) })}</span>
+          <span className="text-slate-500" aria-hidden>{trendArrow(slope)}</span>
+        </span>
+      )}
       <span className="mt-1 flex flex-wrap items-center gap-1">
         {health.problems > 0 && (
           <span className="nh-chip-problem rounded border px-1.5 text-[10px] font-semibold leading-4">

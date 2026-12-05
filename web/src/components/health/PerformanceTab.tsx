@@ -1,0 +1,189 @@
+import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useLogStore } from '../../state/logStore';
+import { useViewStore } from '../../state/viewStore';
+import {
+  useNightHealthStore, type PerfPer, type PerfShow, type PerfTrend,
+} from '../../state/nightHealthStore';
+import { raDecColors } from '../../themes';
+import { fmtDuration, fmtInteger, wrapTip } from '../../i18n/format';
+import { fmtClock } from './healthText';
+import { InfoPopover } from './InfoPopover';
+import { PerformanceChart } from './PerformanceChart';
+import type { NightPerformance } from './nightPerformance';
+import { signed, trendArrow, useRmsFormat } from './useNightPerformance';
+
+/**
+ * Night health → Performance: guiding RMS across every guide section of the
+ * night. Key numbers first (Total big, then RA, Dec, the trend, the best and
+ * worst sections, how much guiding counted), then the chart.
+ */
+export function PerformanceTab({ perf }: { perf: NightPerformance | null }) {
+  const { t } = useTranslation('health');
+  const fmt = useRmsFormat();
+  const arcsec = useViewStore((s) => s.scaleMode === 'ARCSEC');
+  const swap = useViewStore((s) => s.swapRaDec);
+  const { perfTrend, perfPer, perfShow, setPerf } = useNightHealthStore();
+  const selectSection = useLogStore((s) => s.selectSection);
+
+  if (!perf) {
+    return <p className="px-3 py-4 text-sm text-slate-400" data-testid="perf-none">{t('perf.none')}</p>;
+  }
+  const { ra: raColor, dec: decColor } = raDecColors(swap);
+  const first = perf.counted[0];
+  const last = perf.counted[perf.counted.length - 1];
+  const slope = perf.trend?.slopePerHour ?? null;
+  const arrow = slope == null ? '' : trendArrow(slope);
+  const shown = perf.sections.length;
+
+  return (
+    <div data-testid="perf-tab">
+      <div className="grid grid-cols-3 border-b border-slate-800 lg:grid-cols-6" data-testid="perf-summary">
+        <Tile swatch="var(--nh-total)" label={t('perf.total')} value={fmt(perf.total)} big sub={t('perf.totalSub')} />
+        <Tile swatch={raColor} label={t('perf.ra')} value={fmt(perf.ra)} />
+        <Tile swatch={decColor} label={t('perf.dec')} value={fmt(perf.dec)} />
+        <Tile
+          label={t('perf.trend')}
+          value={slope == null ? '—' : `${arrow} ${signed(fmt, slope)}/h`}
+          sub={perf.trend
+            ? t('perf.trendSub', { from: fmt(perf.trend.at(first.startMs)), to: fmt(perf.trend.at(last.endMs)) })
+            : undefined}
+          tip={t('perf.trendTip')}
+        />
+        <Tile
+          label={t('perf.bestWorst')}
+          value={`${fmt(perf.best.total)} · ${fmt(perf.worst.total)}`}
+          sub={t('perf.bestWorstSub', {
+            best: perf.best.sectionNo, bestAt: fmtClock(perf.best.startMs),
+            worst: perf.worst.sectionNo, worstAt: fmtClock(perf.worst.startMs),
+          })}
+        />
+        <Tile
+          label={t('perf.guided')}
+          value={fmtDuration(perf.guidedSec)}
+          sub={t('perf.guidedSub', { counted: fmtInteger(perf.counted.length), total: fmtInteger(shown) })}
+        />
+      </div>
+
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-3 pb-1 pt-2 text-xs text-slate-400">
+        <span>{t('perf.show')}</span>
+        <span className="inline-flex overflow-hidden rounded border border-slate-700" role="group">
+          {([['total', 'var(--nh-total)'], ['ra', raColor], ['dec', decColor]] as [keyof PerfShow, string][]).map(([k, c]) => (
+            <SegButton
+              key={k}
+              on={perfShow[k]}
+              onClick={() => setPerf({ perfShow: { ...perfShow, [k]: !perfShow[k] } })}
+            >
+              <span className="inline-block h-[3px] w-3 rounded" style={{ backgroundColor: c }} />
+              {t(`perf.${k}`)}
+            </SegButton>
+          ))}
+        </span>
+        <span>{t('perf.trendLabel')}</span>
+        <Segmented<PerfTrend>
+          value={perfTrend}
+          onChange={(v) => setPerf({ perfTrend: v })}
+          options={[['off', t('perf.trendOff')], ['straight', t('perf.trendStraight')], ['smooth', t('perf.trendSmooth')]]}
+        />
+        <span>{t('perf.per')}</span>
+        <Segmented<PerfPer>
+          value={perfPer}
+          onChange={(v) => setPerf({ perfPer: v })}
+          options={[['section', t('perf.perSection')], ['bin', t('perf.perBin')]]}
+        />
+        <span className="ms-auto">
+          {t('perf.counted', { counted: fmtInteger(perf.counted.length), total: fmtInteger(shown) })}
+        </span>
+        <WhatCounts perf={perf} />
+      </div>
+
+      <div className="px-3 pb-4 pt-1">
+        <PerformanceChart
+          perf={perf}
+          show={perfShow}
+          trend={perfTrend}
+          per={perfPer}
+          unit={arcsec ? 'arc-sec' : 'px'}
+          fmt={fmt}
+          onOpenSection={(n) => selectSection(n - 1)}
+        />
+      </div>
+    </div>
+  );
+}
+
+function Tile({
+  label, value, sub, tip, swatch, big,
+}: { label: string; value: string; sub?: string; tip?: string; swatch?: string; big?: boolean }) {
+  return (
+    <div className="min-w-0 border-e border-slate-800 px-3 py-2 last:border-e-0" title={tip ? wrapTip(tip) : undefined} data-testid="perf-tile">
+      <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
+        {swatch && <span className="inline-block h-[3px] w-3 rounded" style={{ backgroundColor: swatch }} />}
+        <span className="truncate">{label}</span>
+      </div>
+      <div className={`${big ? 'text-3xl' : 'text-2xl'} truncate font-semibold leading-tight tabular-nums text-slate-100`}>{value}</div>
+      <div className="truncate text-[11px] text-slate-500">{sub ?? ' '}</div>
+    </div>
+  );
+}
+
+function SegButton({ on, onClick, children }: { on: boolean; onClick: () => void; children: ReactNode }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={on}
+      className={`inline-flex items-center gap-1.5 border-e border-slate-700 px-2.5 py-0.5 last:border-e-0 ${
+        on ? 'bg-slate-700 text-slate-100' : 'text-slate-400 hover:bg-slate-800'
+      }`}
+    >
+      {children}
+    </button>
+  );
+}
+
+function Segmented<T extends string>({
+  value, onChange, options,
+}: { value: T; onChange: (v: T) => void; options: [T, string][] }) {
+  return (
+    <span className="inline-flex overflow-hidden rounded border border-slate-700" role="group">
+      {options.map(([v, label]) => (
+        <SegButton key={v} on={value === v} onClick={() => onChange(v)}>{label}</SegButton>
+      ))}
+    </span>
+  );
+}
+
+function WhatCounts({ perf }: { perf: NightPerformance }) {
+  const { t } = useTranslation('health');
+  const L = perf.leftOut;
+  const rows: [string, string][] = [
+    [t('perf.leftShort'), fmtInteger(L.short)],
+    [t('perf.leftGa'), fmtInteger(L.ga)],
+    [t('perf.leftZero'), fmtInteger(L.zero)],
+    [t('perf.leftCal'), fmtInteger(L.calibrations)],
+    [t('perf.leftEdits'), `${t('perf.used')} ✎`],
+  ];
+  return (
+    <InfoPopover
+      ariaLabel={t('perf.whatCounts')}
+      label={t('perf.whatCounts')}
+      title={t('perf.leftOutTitle')}
+      width={320}
+      triggerClassName="nh-accent rounded border border-current px-1.5 py-0.5 text-[11px]"
+    >
+      <div className="mb-1.5 font-semibold">{t('perf.leftOutTitle')}</div>
+      <table className="w-full text-[11.5px]" data-testid="perf-left-out">
+        <tbody>
+          {rows.map(([k, v]) => (
+            <tr key={k} className="border-t border-slate-800">
+              <td className="py-1 text-slate-200">{k}</td>
+              <td className="py-1 text-end tabular-nums text-slate-400">{v}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <div className="mt-1.5 text-[11px] text-slate-500">{t('perf.gaNote')}</div>
+    </InfoPopover>
+  );
+}

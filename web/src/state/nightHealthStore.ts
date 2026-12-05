@@ -20,6 +20,12 @@ import { useDebugPresenceStore } from './debugLogPresenceStore';
  */
 type Status = 'idle' | 'loading' | 'ready';
 
+/** Night health's two tabs: guiding RMS over the night, and errors & warnings. */
+export type HealthTab = 'performance' | 'issues';
+export type PerfTrend = 'off' | 'straight' | 'smooth';
+export type PerfPer = 'section' | 'bin';
+export interface PerfShow { total: boolean; ra: boolean; dec: boolean }
+
 interface NightHealthState {
   /** Guide-log content hash the result belongs to. */
   hash: string | null;
@@ -27,10 +33,18 @@ interface NightHealthState {
   health: NightHealth | null;
   /** The Night health view is showing in the main pane. */
   open: boolean;
+  /** Opening the view always starts on the Performance tab. */
   setOpen: (open: boolean) => void;
+  tab: HealthTab;
+  setTab: (tab: HealthTab) => void;
+  /** Performance-tab chart options (this session only). */
+  perfTrend: PerfTrend;
+  perfPer: PerfPer;
+  perfShow: PerfShow;
+  setPerf: (p: Partial<Pick<NightHealthState, 'perfTrend' | 'perfPer' | 'perfShow'>>) => void;
   /** Issue the view should open and scroll to (set by the guide-graph overlay). */
   focusId: string | null;
-  /** Open the view on one issue. */
+  /** Open the view on one issue (on the Errors & warnings tab). */
   openAt: (issueId: string) => void;
   clearFocus: () => void;
   /** Resolve the open log's health. Cheap and safe to call repeatedly. */
@@ -46,9 +60,15 @@ export const useNightHealthStore = create<NightHealthState>((set, get) => ({
   status: 'idle',
   health: null,
   open: false,
-  setOpen: (open) => set({ open }),
+  setOpen: (open) => set(open ? { open, tab: 'performance' } : { open }),
+  tab: 'performance',
+  setTab: (tab) => set({ tab }),
+  perfTrend: 'smooth',
+  perfPer: 'section',
+  perfShow: { total: true, ra: true, dec: true },
+  setPerf: (p) => set(p),
   focusId: null,
-  openAt: (issueId) => set({ open: true, focusId: issueId }),
+  openAt: (issueId) => set({ open: true, tab: 'issues', focusId: issueId }),
   clearFocus: () => set({ focusId: null }),
 
   ensureForCurrentLog: async () => {

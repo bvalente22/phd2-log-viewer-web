@@ -12,9 +12,12 @@ export function InfoPopover({
   ariaLabel,
   width = 320,
   triggerClassName = '',
+  label,
   children,
 }: {
   title?: string;
+  /** Text after the ⓘ on the trigger. */
+  label?: string;
   ariaLabel: string;
   width?: number;
   triggerClassName?: string;
@@ -67,7 +70,7 @@ export function InfoPopover({
         aria-expanded={pos != null}
         className={`inline-flex items-center justify-center leading-none ${triggerClassName}`}
       >
-        ⓘ
+        ⓘ{label ? <span className="ms-1">{label}</span> : null}
       </button>
       {pos && createPortal(
         <div

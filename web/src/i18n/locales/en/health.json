@@ -7,7 +7,9 @@
   "allClear": "No problems",
   "entry": {
     "tooltip": "Errors, lost stars, calibration and backlash across the whole night",
-    "reading": "Reading the debug log…"
+    "reading": "Reading the debug log…",
+    "rms": "RMS {{value}}",
+    "rmsTooltip": "Guiding RMS over the whole night, frame-weighted"
   },
   "strip": {
     "debugTooltip": "Includes the debug log",
@@ -171,5 +173,50 @@
     "tooltip": "Show this section's issues on the graph. Click a mark to open it in Night health.",
     "menuTooltip": "Choose which issues to show",
     "needsTime": "Needs the section's start time"
+  },
+  "tabs": {
+    "performance": "Performance",
+    "issues": "Errors & warnings"
+  },
+  "perf": {
+    "total": "Total RMS",
+    "totalSub": "whole night · frame-weighted",
+    "ra": "RA",
+    "dec": "Dec",
+    "trend": "Trend",
+    "trendSub": "{{from}} → {{to}} (fit)",
+    "trendTip": "Straight-line fit of each section's Total RMS over the night, weighted by frames.",
+    "bestWorst": "Best · Worst section",
+    "bestWorstSub": "§{{best}} {{bestAt}} · §{{worst}} {{worstAt}}",
+    "guided": "Guiding counted",
+    "guidedSub": "{{counted}} of {{total}} sections",
+    "show": "Show",
+    "trendLabel": "Trend",
+    "trendOff": "Off",
+    "trendStraight": "Straight",
+    "trendSmooth": "Smoothed",
+    "per": "Per",
+    "perSection": "Section",
+    "perBin": "10 min",
+    "counted": "{{counted}} of {{total}} sections counted",
+    "whatCounts": "What counts",
+    "leftOutTitle": "Left out of the RMS",
+    "leftShort": "Sections under 30 s of guiding",
+    "leftGa": "Guiding Assistant runs",
+    "leftZero": "Sections with no frames left (0″)",
+    "leftCal": "Calibrations",
+    "leftEdits": "Your exclusions and settling",
+    "used": "used",
+    "gaNote": "Guiding Assistant frames inside a section are left out too.",
+    "flip": "flip",
+    "calibration": "Calibration",
+    "notCounted": "Section {{n}}: not counted",
+    "frames_one": "{{n}} frame",
+    "frames_other": "{{n}} frames",
+    "block": "10 min",
+    "edited": "your exclusions",
+    "open": "Click to open this section",
+    "none": "No guiding section to measure: each is under 30 s, a Guiding Assistant run, or has no frames left.",
+    "summary": "RMS {{total}} (RA {{ra}}, Dec {{dec}}) · trend {{slope}}/h · {{counted}} of {{sections}} sections"
   }
 }

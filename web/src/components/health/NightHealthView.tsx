@@ -1,13 +1,16 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { LIMITS, type NightHealth, type Severity } from '../../parser/health';
 import { useLogStore } from '../../state/logStore';
-import { useNightHealth, useNightHealthStore } from '../../state/nightHealthStore';
+import { useNightHealth, useNightHealthStore, type HealthTab } from '../../state/nightHealthStore';
 import { fmtInteger, fmtNumber, wrapTip } from '../../i18n/format';
 import { HealthTimeline, type TimeRange } from './HealthTimeline';
 import { IssueTable, issueInRange } from './IssueTable';
 import { InfoPopover } from './InfoPopover';
+import { PerformanceTab } from './PerformanceTab';
+import type { NightPerformance } from './nightPerformance';
+import { signed, useNightPerformance, useRmsFormat } from './useNightPerformance';
 import {
   CATEGORY_ICON, fmtClock, fmtDay, issueCount, issueName, issueWhen, sectionsText,
 } from './healthText';
@@ -15,8 +18,10 @@ import {
 type Filter = 'all' | 'problem' | 'warning';
 
 /**
- * Night health: the whole log at once — key numbers, a timeline of the night,
- * then one line per issue. Replaces the section view in the main pane while open.
+ * Night health: the whole log at once, in two tabs. Performance shows guiding
+ * RMS across the night; Errors & warnings shows key numbers, a timeline of the
+ * night, then one line per issue. Replaces the section view in the main pane
+ * while open.
  */
 export function NightHealthView() {
   const { t } = useTranslation('health');
@@ -27,6 +32,10 @@ export function NightHealthView() {
   const [filter, setFilter] = useState<Filter>('all');
   const [openId, setOpenId] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const tab = useNightHealthStore((s) => s.tab);
+  const setTab = useNightHealthStore((s) => s.setTab);
+  const perf = useNightPerformance();
+  const fmtRms = useRmsFormat();
 
   const visible = useMemo(() => {
     if (!health) return [];
@@ -64,7 +73,7 @@ export function NightHealthView() {
   };
 
   const copySummary = () => {
-    void navigator.clipboard?.writeText(summaryText(t, health, name)).then(() => {
+    void navigator.clipboard?.writeText(summaryText(t, health, name, perf, fmtRms)).then(() => {
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
     });
@@ -103,7 +112,11 @@ export function NightHealthView() {
         </button>
       </div>
 
+      <Tabs tab={tab} onTab={setTab} problems={health.problems} warnings={health.warnings} />
+
       <div className="flex-1 overflow-y-auto">
+        {tab === 'performance' ? <PerformanceTab perf={perf} /> : (
+        <>
         <SummaryTiles health={health} />
 
         <div className="border-b border-slate-800 px-3 pb-1.5 pt-2">
@@ -153,7 +166,42 @@ export function NightHealthView() {
             onToggle={(id) => setOpenId((cur) => (cur === id ? null : id))}
           />
         </div>
+        </>
+        )}
       </div>
+    </div>
+  );
+}
+
+function Tabs({
+  tab, onTab, problems, warnings,
+}: { tab: HealthTab; onTab: (t: HealthTab) => void; problems: number; warnings: number }) {
+  const { t } = useTranslation('health');
+  const item = (id: HealthTab, icon: string, badges?: ReactNode) => (
+    <button
+      type="button"
+      role="tab"
+      aria-selected={tab === id}
+      onClick={() => onTab(id)}
+      data-testid={`health-tab-${id}`}
+      className={`-mb-px flex items-center gap-1.5 border-b-2 px-3 py-1.5 ${
+        tab === id ? 'nh-tab-on font-semibold text-slate-100' : 'border-transparent text-slate-400 hover:text-slate-200'
+      }`}
+    >
+      <span aria-hidden>{icon}</span>
+      {t(`tabs.${id}`)}
+      {badges}
+    </button>
+  );
+  return (
+    <div className="flex gap-1 border-b border-slate-800 px-3 text-xs" role="tablist">
+      {item('performance', '◔')}
+      {item('issues', '⚠︎', (
+        <>
+          {problems > 0 && <span className="nh-chip-problem rounded border px-1 text-[10px] font-semibold leading-4 tabular-nums">{fmtInteger(problems)}</span>}
+          {warnings > 0 && <span className="nh-chip-warning rounded border px-1 text-[10px] font-semibold leading-4 tabular-nums">{fmtInteger(warnings)}</span>}
+        </>
+      ))}
     </div>
   );
 }
@@ -297,9 +345,18 @@ function LimitsPopover() {
 
 // ---- Copy summary -----------------------------------------------------------------------------
 
-function summaryText(t: TFunction, h: NightHealth, name: string): string {
+function summaryText(
+  t: TFunction, h: NightHealth, name: string, perf: NightPerformance | null, fmt: (v: number) => string,
+): string {
   const out: string[] = [`${t('title')} · ${name}`];
   if (h.startMs != null && h.endMs != null) out.push(`${fmtDay(h.startMs)} ${fmtClock(h.startMs)} → ${fmtClock(h.endMs)}`);
+  if (perf) {
+    out.push(t('perf.summary', {
+      total: fmt(perf.total), ra: fmt(perf.ra), dec: fmt(perf.dec),
+      slope: perf.trend ? signed(fmt, perf.trend.slopePerHour) : '—',
+      counted: fmtInteger(perf.counted.length), sections: fmtInteger(perf.sections.length),
+    }));
+  }
   out.push(h.problems === 0 && h.warnings === 0
     ? t('allClear')
     : `${t('problems', { count: h.problems })} · ${t('warnings', { count: h.warnings })}`);

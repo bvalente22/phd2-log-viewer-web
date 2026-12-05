@@ -7,7 +7,9 @@
   "allClear": "Sin problemas",
   "entry": {
     "tooltip": "Errores, estrellas perdidas, calibración y backlash de toda la noche",
-    "reading": "Leyendo el log de debug…"
+    "reading": "Leyendo el log de debug…",
+    "rms": "RMS {{value}}",
+    "rmsTooltip": "RMS de guiado de toda la noche, ponderado por frames"
   },
   "strip": {
     "debugTooltip": "Incluye el log de debug",
@@ -171,5 +173,50 @@
     "tooltip": "Muestra las incidencias de esta sección en el gráfico. Haz clic en una marca para abrirla en Salud de la noche.",
     "menuTooltip": "Elegir qué incidencias mostrar",
     "needsTime": "Necesita la hora de inicio de la sección"
+  },
+  "tabs": {
+    "performance": "Rendimiento",
+    "issues": "Errores y avisos"
+  },
+  "perf": {
+    "total": "RMS total",
+    "totalSub": "toda la noche · ponderado por frames",
+    "ra": "RA",
+    "dec": "Dec",
+    "trend": "Tendencia",
+    "trendSub": "{{from}} → {{to}} (ajuste)",
+    "trendTip": "Recta ajustada al RMS total de cada sección a lo largo de la noche, ponderada por frames.",
+    "bestWorst": "Mejor · Peor sección",
+    "bestWorstSub": "§{{best}} {{bestAt}} · §{{worst}} {{worstAt}}",
+    "guided": "Guiado contado",
+    "guidedSub": "{{counted}} de {{total}} secciones",
+    "show": "Mostrar",
+    "trendLabel": "Tendencia",
+    "trendOff": "No",
+    "trendStraight": "Recta",
+    "trendSmooth": "Suavizada",
+    "per": "Por",
+    "perSection": "Sección",
+    "perBin": "10 min",
+    "counted": "{{counted}} de {{total}} secciones contadas",
+    "whatCounts": "Qué cuenta",
+    "leftOutTitle": "Fuera del RMS",
+    "leftShort": "Secciones con menos de 30 s de guiado",
+    "leftGa": "Ejecuciones del Guiding Assistant",
+    "leftZero": "Secciones sin frames restantes (0″)",
+    "leftCal": "Calibraciones",
+    "leftEdits": "Tus exclusiones y settling",
+    "used": "aplicadas",
+    "gaNote": "También se excluyen los frames del Guiding Assistant dentro de una sección.",
+    "flip": "flip",
+    "calibration": "Calibración",
+    "notCounted": "Sección {{n}}: no contada",
+    "frames_one": "{{n}} frame",
+    "frames_other": "{{n}} frames",
+    "block": "10 min",
+    "edited": "tus exclusiones",
+    "open": "Haz clic para abrir esta sección",
+    "none": "No hay sección de guiado que medir: todas duran menos de 30 s, son del Guiding Assistant o no les quedan frames.",
+    "summary": "RMS {{total}} (RA {{ra}}, Dec {{dec}}) · tendencia {{slope}}/h · {{counted}} de {{sections}} secciones"
   }
 }
