@@ -2,6 +2,7 @@ import { calcRms } from '../../parser/stats';
 import { toWallClockMs } from '../../parser/debugTimestamps';
 import type { GuideLog, GuideSession } from '../../parser/types';
 import type { LiveMask } from '../sectionRms';
+import { aspectRatioMetric, type Band } from '../guidingMetric';
 
 /**
  * Night performance: guiding RMS across every guide section of the night, for
@@ -71,6 +72,13 @@ export interface NightPerformance {
   worst: PerfSection;
   /** Seconds of guiding in the counted sections. */
   guidedSec: number;
+  /** Seconds of guiding in every guide section, counted or not. */
+  guidedAllSec: number;
+  /** Plain (unweighted) average and median of the counted sections' RMS. */
+  mean: AxisRms;
+  median: AxisRms;
+  /** How much worse one axis guides than the other, night-wide. */
+  balance: Balance;
   /** Robust straight-line fit of the sections' Total RMS over time (null with fewer than two). */
   trend: LinearFit | null;
   calibrationsMs: number[];
@@ -79,6 +87,25 @@ export interface NightPerformance {
   startMs: number;
   endMs: number;
   leftOut: Record<LeftOut, number> & { calibrations: number };
+}
+
+export interface AxisRms { ra: number; dec: number; total: number }
+
+/**
+ * RA vs Dec: the worse axis's RMS ÷ the better one's (the section stats'
+ * Aspect Ratio, with the same bands: ≤ 1.2 round, ≤ 1.6 slight, above that
+ * elongated stars are likely, along the worse axis).
+ */
+export interface Balance {
+  /** ≥ 1; null when an axis has no error to compare (RMS 0). */
+  ratio: number | null;
+  worse: 'ra' | 'dec';
+  band: Band;
+  /** Counted sections where RA / Dec was the worse axis. */
+  raWorse: number;
+  decWorse: number;
+  /** Section numbers of the counted sections whose own ratio is in the red band. */
+  elongated: number[];
 }
 
 export interface TrendPoint { t: number; v: number; w: number }
@@ -204,6 +231,30 @@ function withoutGa(s: GuideSession, mask: Uint8Array): { mask: Uint8Array; gaFra
 
 const rmsAbout = (sq: number, n: number) => (n > 0 ? Math.sqrt(sq / n) : 0);
 
+const avg = (a: number[]) => a.reduce((x, y) => x + y, 0) / a.length;
+
+/** The night's RA vs Dec balance, plus how the counted sections split. */
+export function balanceOf(ra: number, dec: number, counted: PerfSection[]): Balance {
+  const ratio = aspectRatioMetric.compute(ra, dec);
+  let raWorse = 0;
+  let decWorse = 0;
+  const elongated: number[] = [];
+  for (const s of counted) {
+    if (s.ra > s.dec) raWorse++;
+    else if (s.dec > s.ra) decWorse++;
+    const r = aspectRatioMetric.compute(s.ra, s.dec);
+    if (r != null && aspectRatioMetric.band(r) === 'red') elongated.push(s.sectionNo);
+  }
+  return {
+    ratio,
+    worse: dec > ra ? 'dec' : 'ra',
+    band: ratio == null ? 'green' : aspectRatioMetric.band(ratio),
+    raWorse,
+    decWorse,
+    elongated,
+  };
+}
+
 export function computeNightPerformance(
   log: GuideLog, masks: LiveMask[], arcsec: boolean,
 ): NightPerformance | null {
@@ -274,6 +325,18 @@ export function computeNightPerformance(
     best: byTotal[0],
     worst: byTotal[byTotal.length - 1],
     guidedSec: counted.reduce((a, s) => a + s.guidedSec, 0),
+    guidedAllSec: sections.reduce((a, s) => a + s.guidedSec, 0),
+    mean: {
+      ra: avg(counted.map((s) => s.ra)),
+      dec: avg(counted.map((s) => s.dec)),
+      total: avg(counted.map((s) => s.total)),
+    },
+    median: {
+      ra: median(counted.map((s) => s.ra)),
+      dec: median(counted.map((s) => s.dec)),
+      total: median(counted.map((s) => s.total)),
+    },
+    balance: balanceOf(ra, dec, counted),
     trend: robustFit(counted.map((s) => ({ t: (s.startMs + s.endMs) / 2, v: s.total, w: s.frames }))),
     calibrationsMs,
     flipsMs,
